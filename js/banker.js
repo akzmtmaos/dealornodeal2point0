@@ -4,7 +4,7 @@
 import { game, dom } from './game.js?v=106';
 import { fmt, fmtDisplayBoard, logEvent, remainingAmountValues, isPrizeText } from './helpers.js?v=124';
 import { renderGrid, renderAll, eliminateBoardValue, blinkTableShelves } from './render.js?v=115';
-import { revealCaseAnimated, updateStatus, hideAll } from './center-stage.js?v=112';
+import { revealCaseAnimated, updateStatus, hideAll, onStatusRefresh } from './center-stage.js?v=113';
 import { showFinalDecision } from './final.js?v=117';
 import { endGame } from './end.js?v=115';
 import { revealCounterDecision } from './counter.js?v=107';
@@ -392,6 +392,9 @@ export function acceptOffer(amount) {
   dom.continuePlayoutBtn.style.display = 'none';
   dom.postDealActions.style.display = '';
   dom.postDealActions.classList.add('fade-in');
+  // The offer card is up, so the floating Instant Reveal stands down until the
+  // player chooses Let's See and is actually back at the table.
+  syncInstantRevealFloat();
   dom.offerModalEl.classList.remove('banker-calling');
   dom.offerBackdrop.classList.remove('calling-red');
   document.body.classList.remove('calling-red-bg');
@@ -438,6 +441,7 @@ export function declineOffer() {
 export function triggerHypotheticalOffer() {
   game.state = 'offer';
   renderGrid();
+  syncInstantRevealFloat();
   dom.offerBackdrop.classList.add('show');
   setCustomBankOfferVisible(true);
   showOffersPanel();
@@ -493,6 +497,7 @@ export function triggerHypotheticalOffer() {
 export function finishPostDealPlayout() {
   game.state = 'revealing';
   renderGrid();
+  syncInstantRevealFloat();
   const yourValue = game.amounts[game.caseAssignment[game.yourCase - 1]].value;
   const dealSound = yourValue <= game.dealTakenAmount ? 'good' : 'bad';
   let otherCase = null;
@@ -526,6 +531,7 @@ export function finishPostDealPlayout() {
 export function revealYourCaseAfterDeal() {
   game.state = 'revealing';
   renderGrid();
+  syncInstantRevealFloat();
   const yourValue = game.amounts[game.caseAssignment[game.yourCase - 1]].value;
   const dealSound = yourValue <= game.dealTakenAmount ? 'good' : 'bad';
   revealCaseAnimated(game.yourCase, 'Your Case', (value, idx) => {
@@ -600,6 +606,36 @@ dom.instantRevealBtn.addEventListener('click', () => {
   setCustomBankOfferVisible(false);
   revealYourCaseAfterDeal();
 });
+
+/* ---- Instant Reveal while a Deal playout is running ---- */
+/* A banked Deal can be played out case by case, but the player may be satisfied
+   long before the end. This button floats above the tool dock for as long as
+   that playout is live: one press reveals their own case and ends the game.
+   It exists only in post-deal play, never during a normal game. */
+const instantRevealFloatBtn = document.createElement('button');
+instantRevealFloatBtn.type = 'button';
+instantRevealFloatBtn.id = 'instantRevealFloatBtn';
+instantRevealFloatBtn.className = 'btn primary instant-reveal-float';
+instantRevealFloatBtn.textContent = 'Instant Reveal (Your Case)';
+instantRevealFloatBtn.style.display = 'none';
+document.body.appendChild(instantRevealFloatBtn);
+
+export function syncInstantRevealFloat() {
+  const atTable = game.postDealMode && game.state === 'playing' && game.yourCase !== null &&
+    !game.openedCases.has(game.yourCase);
+  instantRevealFloatBtn.style.display = atTable ? '' : 'none';
+}
+
+instantRevealFloatBtn.addEventListener('click', () => {
+  // Ignore it mid-reveal or while the banker's card is up.
+  if (!game.postDealMode || game.state !== 'playing') return;
+  instantRevealFloatBtn.style.display = 'none';
+  revealYourCaseAfterDeal();
+});
+
+// Every status refresh (case opened, round rolled over, playout resumed) is a
+// moment the button could need to appear or stand down.
+onStatusRefresh(syncInstantRevealFloat);
 
 dom.continuePlayoutBtn.addEventListener('click', () => {
   dom.offerBackdrop.classList.remove('show');

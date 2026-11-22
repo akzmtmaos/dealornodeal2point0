@@ -997,6 +997,7 @@ function hideAll() {
   dom.badDecisionNote.style.display = 'none';
 }
 function updateStatus() {
+  syncInstantRevealFloat();
   const remainingUnopened = game.caseCount - 1 - game.openedCases.size;
   if (game.state === 'playing') {
     const need = (game.schedule[game.roundIndex] || 0) - game.openedInRound;
@@ -2343,6 +2344,7 @@ function triggerHypotheticalOffer() {
 function finishPostDealPlayout() {
   game.state = 'revealing';
   renderGrid();
+  syncInstantRevealFloat();
   const yourValue = game.amounts[game.caseAssignment[game.yourCase - 1]].value;
   const dealSound = yourValue <= game.dealTakenAmount ? 'good' : 'bad';
   let otherCase = null;
@@ -2376,6 +2378,7 @@ function finishPostDealPlayout() {
 function revealYourCaseAfterDeal() {
   game.state = 'revealing';
   renderGrid();
+  syncInstantRevealFloat();
   const yourValue = game.amounts[game.caseAssignment[game.yourCase - 1]].value;
   const dealSound = yourValue <= game.dealTakenAmount ? 'good' : 'bad';
   revealCaseAnimated(game.yourCase, 'Your Case', (value, idx) => {
@@ -2442,6 +2445,31 @@ dom.instantRevealBtn.addEventListener('click', () => {
   dom.postDealActions.style.display = 'none';
   dom.postDealActions.classList.remove('fade-in');
   dom.offerBackdrop.classList.remove('show');
+  revealYourCaseAfterDeal();
+});
+
+/* ---- Instant Reveal while a Deal playout is running ---- */
+/* While a banked Deal is being played out the player may be satisfied at any
+   point, so this button floats above the tool dock and opens their own case
+   immediately. It only exists in post-deal play. */
+var instantRevealFloatBtn = document.createElement('button');
+instantRevealFloatBtn.type = 'button';
+instantRevealFloatBtn.id = 'instantRevealFloatBtn';
+instantRevealFloatBtn.className = 'btn primary instant-reveal-float';
+instantRevealFloatBtn.textContent = 'Instant Reveal (Your Case)';
+instantRevealFloatBtn.style.display = 'none';
+document.body.appendChild(instantRevealFloatBtn);
+
+function syncInstantRevealFloat() {
+  if (!instantRevealFloatBtn) return;
+  var atTable = game.postDealMode && game.state === 'playing' && game.yourCase !== null &&
+    !game.openedCases.has(game.yourCase);
+  instantRevealFloatBtn.style.display = atTable ? '' : 'none';
+}
+
+instantRevealFloatBtn.addEventListener('click', function () {
+  if (!game.postDealMode || game.state !== 'playing') return;
+  instantRevealFloatBtn.style.display = 'none';
   revealYourCaseAfterDeal();
 });
 

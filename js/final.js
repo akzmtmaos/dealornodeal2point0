@@ -4,7 +4,7 @@
 import { game, dom } from './game.js?v=106';
 import { logEvent, fmt } from './helpers.js?v=124';
 import { renderGrid, eliminateBoardValue } from './render.js?v=115';
-import { revealCaseAnimated } from './center-stage.js?v=112';
+import { revealCaseAnimated } from './center-stage.js?v=113';
 import { endGame } from './end.js?v=115';
 
 export function showFinalDecision() {

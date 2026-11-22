@@ -6,7 +6,7 @@
 <title>Deal or No Deal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Archivo+Black&family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@300;500;600;700&family=Americana+Condensed:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=106">
+<link rel="stylesheet" href="style.css?v=118">
 </head>
 <body>
 <div class="app">
@@ -354,11 +354,11 @@
     } catch (e) { /* localStorage may be unavailable for file:// */ }
     var isFile = window.location.protocol === 'file:';
     if (isFile) {
-      document.write('<script src="script.js?v=57"><\/script>');
+      document.write('<script src="script.js?v=58"><\/script>');
     } else {
       var s = document.createElement('script');
       s.type = 'module';
-      s.src = 'js/main.js?v=40';
+      s.src = 'js/main.js?v=41';
       document.body.appendChild(s);
     }
   })();

@@ -4,9 +4,9 @@
 import { game, dom } from './game.js?v=106';
 import { fmt, logEvent } from './helpers.js?v=124';
 import { renderGrid, renderYourCase, renderAll, eliminateBoardValue } from './render.js?v=115';
-import { revealCaseAnimated, finishPendingReveal, CONTINUE_PAUSE_MS, setPeekAvailable } from './center-stage.js?v=112';
-import { triggerBankerOffer, triggerHypotheticalOffer } from './banker.js?v=117';
-import { updateStatus } from './center-stage.js?v=112';
+import { revealCaseAnimated, finishPendingReveal, CONTINUE_PAUSE_MS, setPeekAvailable } from './center-stage.js?v=113';
+import { triggerBankerOffer, triggerHypotheticalOffer } from './banker.js?v=118';
+import { updateStatus } from './center-stage.js?v=113';
 
 // How long a played case hangs about on the table, dimmed, before it goes.
 const OPENED_LINGER_MS = 5000;

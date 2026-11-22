@@ -221,34 +221,30 @@
     background:linear-gradient(155deg,var(--silver-lt) 0%, var(--silver) 45%, var(--silver-mid) 75%, var(--silver-dk) 100%);
     box-shadow:0 8px 16px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -6px 10px rgba(0,0,0,0.15);
   }
-  /* The handle is a bent strip of metal, not a wire outline: it carries the same
-     brushed bevel as the case lip, lit from the top. */
+  /* The latch on top of every case: a black upside-down U — two straight legs
+     closed by a rounded top, drawn as an outline so the plate shows through the
+     opening. Same piece on the table cases and on the selected case. */
   .case-handle{
     position:absolute;
     top:-11%;
     left:50%;
     transform:translateX(-50%);
-    width:24%;
-    height:20%;
-    border:2px solid #767f8d;
+    width:26%;
+    height:21%;
+    border:2.5px solid #151a21;
     border-bottom:none;
-    border-radius:6px 6px 0 0;
-    background:linear-gradient(180deg,#f6f9fc 0%,#cfd6e0 34%,#9ea7b4 70%,#78818f 100%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(0,0,0,0.45);
+    border-radius:7px 7px 0 0;
+    background:transparent;
+    box-shadow:none;
     z-index:2;
   }
-  /* The latch is the one piece of brass on the case, so the eye lands on the
-     middle of the lid and the hardware reads as hardware. */
-  .case-latch{
-    position:absolute;left:50%;top:8.5%;transform:translateX(-50%);
-    width:14%;height:7%;
-    background:linear-gradient(160deg,#fdf0c4 0%,var(--gold-bright) 38%,var(--gold) 72%,#8a6a12 100%);
-    border:1px solid rgba(0,0,0,0.45);
-    border-radius:2px;
-    box-shadow:0 1px 3px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.6);
-    transition:opacity .18s ease, transform .18s ease;
-    z-index:5;
+  .briefcase.big .case-handle{
+    border-width:5px;
+    border-radius:14px 14px 0 0;
   }
+  /* The brass plate that used to sit on the lid is gone: the top hardware is the
+     black U above, on every case. */
+  .case-latch{display:none;}
   /* a subtle seam line near the handle - reads as part of the case body, not a separate slab */
   .case-lid{
     position:absolute;left:6%;right:6%;top:9%;height:2px;
@@ -343,8 +339,10 @@
     font-family:'Michroma',sans-serif;
     font-weight:400;
     font-size:2rem;
-    color:white;
-    -webkit-text-stroke:2px white;
+    /* The value is painted in the case's own plate colour rather than pure
+       white, so it looks printed on the briefcase, not pasted over it. */
+    color:#d8dce2;
+    -webkit-text-stroke:2px #d8dce2;
     z-index:2;
     text-align:center;
     line-height:1;
@@ -388,9 +386,9 @@
     margin-top:0.12em;
     text-indent:-0.05em; /* 1 */
     box-shadow:0 2px 6px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
-    color:#e9f4f8;
-    -webkit-text-stroke:1.2px #e9f4f8;
-    text-shadow:0 0 6px rgba(233,244,248,0.35);
+    color:#d8dce2;
+    -webkit-text-stroke:1.2px #d8dce2;
+    text-shadow:0 0 6px rgba(216,220,226,0.3);
   }
   .case-particles{position:absolute;left:50%;top:54%;width:0;height:0;z-index:7;pointer-events:none;}
   .case-particle{
@@ -498,22 +496,26 @@
      as the table cases. Its border is drawn as a band instead of a hairline,
      and the band is padded by exactly the corner mark's size, so the border and
      the black corners are the same height. */
-  .briefcase.big .num{--edge:13px;}
+  /* The number sits low in the big plate: the display face's tall ascent puts the
+     digit below the box centre, so the label is placed from the top of the plate
+     and nudged up by hand instead of being flex-centred. The border and corner
+     pieces are positioned against the padding box, so they don't move. */
+  .briefcase.big .num{--edge:13px;align-items:flex-start;padding-top:5px;}
   .briefcase.big .num::before{
     /* Padded by the corner mark's own size, so the border is exactly as tall as
        the black corner blocks. */
     padding:var(--edge);
-    /* The same #8989a6 border colour as the table cases, just as a band instead
-       of a hairline. */
-    background:#8989a6;
+    /* Selected case only: a light grey border, so the wide band doesn't read as a
+       purple frame. The table cases keep their #8989a6 hairline. */
+    background:#b3b7c0;
     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite:exclude;
-    box-shadow:
-      0 0 0 1px #6f6f8f,
-      0 1px 2px rgba(0,0,0,0.4),
-      inset 0 0 0 1px rgba(255,255,255,0.16);
+    /* No line and no highlight of its own: the band is a plain block of the
+       border colour, so its edges are exactly the plate's edges and it sits
+       flush with the corner blocks instead of stepping in from them. */
+    box-shadow:0 1px 2px rgba(0,0,0,0.4);
   }
   /* Its corners are plain dark squares of that same height, so the black corner
      meets the border edge-to-edge instead of tapering away from it. */
@@ -522,7 +524,9 @@
        the two can never drift apart. */
     --cap-x:var(--edge);
     --cap-y:var(--edge);
-    box-shadow:0 0 0 1px rgba(10,13,18,0.9);
+    /* The one outer line for the whole plate, in the table cases' border colour,
+       drawn over the band and the corners alike so nothing is offset. */
+    box-shadow:0 0 0 1px #b3b7c0;
     background:
       linear-gradient(#2b313a,#2b313a) left top / var(--cap-x) var(--cap-y) no-repeat,
       linear-gradient(#2b313a,#2b313a) right top / var(--cap-x) var(--cap-y) no-repeat,
@@ -613,7 +617,7 @@
     -webkit-text-stroke:0 !important;
     text-align:center;
     white-space:nowrap;
-    color:#efeaef;
+    color:#d8dce2;
   }
   .briefcase.big .usgrid-center .amount-val{font-size:3.2rem !important;transform:scaleY(1.55) scaleX(1.65) !important;}
   .briefcase.opened .usgrid-center .amount-val{font-size:0.5rem !important;transform:none !important;margin:0 !important;-webkit-text-stroke:0 !important;}

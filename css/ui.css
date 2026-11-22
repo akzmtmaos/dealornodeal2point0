@@ -426,6 +426,24 @@
     flex:0 0 auto;
   }
 
+  /* ---------- Instant Reveal during a deal playout ---------- */
+  /* Floats just above the tool dock while the player is playing out a banked
+     Deal, so they can stop and open their own case the moment they are
+     satisfied. Hidden at every other point in the game. */
+  .instant-reveal-float{
+    position:fixed;
+    left:50%;
+    bottom:76px;
+    transform:translateX(-50%);
+    /* Above the game log (96) and the centre stage (97): the player must be able
+       to reach it from anywhere during the playout. */
+    z-index:98;
+    white-space:nowrap;
+    font-size:0.8rem;
+    padding:9px 16px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.45);
+  }
+
   /* ---------- Background peek ---------- */
   /* The eye button only exists while a case is being revealed. It minimizes the
      whole interface — the table, the prize board, the dock and the spotlight

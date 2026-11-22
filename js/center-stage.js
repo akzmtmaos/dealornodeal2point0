@@ -70,7 +70,16 @@ export function setPeekAvailable(on) {
   else wire();
 })();
 
+/* Work to run every time the status line is refreshed. The banker module uses
+ *  this to keep the Instant Reveal button in step with the state of the game
+ *  without having to be imported back into this module. */
+const statusRefreshHooks = [];
+export function onStatusRefresh(fn) {
+  statusRefreshHooks.push(fn);
+}
+
 export function updateStatus() {
+  statusRefreshHooks.forEach(fn => fn());
   const remainingUnopened = game.caseCount - 1 - game.openedCases.size;
   if (game.state === 'playing') {
     const need = (game.schedule[game.roundIndex] || 0) - game.openedInRound;
