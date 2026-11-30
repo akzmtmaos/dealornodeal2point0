@@ -393,7 +393,10 @@ function renderOfferTileSquares() {
   const tile = dom.bankerOfferDisplay;
   if (!tile) return;
   const text = tile.textContent;
-  const active = getBoardBgId() === 'squares' && !!text && OFFER_SQUARES_TEXT.test(text);
+  // The prize board can carry the dollar sign on its own rows; when it does,
+  // the offer strip shows the figures alone.
+  const stripText = game.showCurrencyBoard && text.startsWith('$') ? text.slice(1) : text;
+  const active = getBoardBgId() === 'squares' && !!stripText && OFFER_SQUARES_TEXT.test(stripText);
   if (!active) {
     // Leaving squares mode (or a non-amount state like "NO DEAL"): if the tile
     // still shows cells from a previous amount, restore its normal look.
@@ -412,7 +415,7 @@ function renderOfferTileSquares() {
   }
   const cells = [...tile.querySelectorAll('.offer-sq-char .sq-char-value')].map(v => v.textContent);
   const alreadyCells = cells.length > 0;
-  const sig = text.replace(/\s/g, '');
+  const sig = stripText.replace(/\s/g, '');
   if (alreadyCells && cells.join('') === sig) return;
   tile.dataset.squaresApplied = '1';
   tile.classList.add('offer-squares');
@@ -482,18 +485,37 @@ function fitUsGridText(el) {
   const container = el.parentElement;
   if (!container) return;
   el.style.setProperty('font-size', '', 'important');
+  el.style.setProperty('transform', '', 'important');
   const maxW = container.clientWidth;
   const maxH = container.clientHeight;
   if (!maxW || !maxH) return;
-  // Measure the rendered box so both CSS scaleX and scaleY are included.
-  const heightRatio = el.textContent.length >= 8 ? 0.8 : 0.72;
-  const maxFontSize = 50;
-  let lo = 10, hi = maxFontSize, best = maxFontSize;
+  // The plate's max-width is !important in the stylesheet, so the inline lift
+  // has to be !important too or the run would still be measured clamped.
+  const previousMax = el.style.getPropertyValue('max-width');
+  const previousPriority = el.style.getPropertyPriority('max-width');
+  el.style.setProperty('max-width', 'none', 'important');
+  // The digits are sized by HEIGHT first — tall figures, like the show's — and
+  // only then squeezed sideways if the run would cross the plate's ends. That
+  // keeps them tall and narrow instead of shrinking to fit the width.
+  const heightRatio = el.textContent.length >= 8 ? 1 : 0.99;
+  const widthRatio = 0.94;
+  // Every value is squeezed by default, not just the long ones: the plate's
+  // figures are tall and narrow on the show, so even "5" or ".01" is set
+  // slightly condensed. Long runs are squeezed further, but never past the
+  // minimum or they turn into a thin smear of strokes.
+  const defaultSqueeze = 0.45;
+  const minSqueeze = 0.38;
+  const budget = maxW * widthRatio;
+  const maxFontSize = 220;
+  let lo = 10, hi = maxFontSize, best = Math.min(10, maxFontSize);
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
     el.style.setProperty('font-size', mid + 'px', 'important');
-    const rendered = el.getBoundingClientRect();
-    if (rendered.width <= maxW * 0.995 && rendered.height <= maxH * heightRatio) {
+    // offsetWidth/offsetHeight are LAYOUT sizes: getBoundingClientRect() would
+    // report the run through any transform on the case (the center-stage pop
+    // scales the case to 0.88 mid-animation), and a measured-smaller box fits
+    // a much bigger font than the plate can hold.
+    if (el.offsetHeight <= maxH * heightRatio && el.offsetWidth * minSqueeze <= budget) {
       best = mid;
       lo = mid + 1;
     } else {
@@ -501,7 +523,19 @@ function fitUsGridText(el) {
     }
   }
   el.style.setProperty('font-size', best + 'px', 'important');
-  el.style.marginTop = '-2px';
+  // Squeeze horizontally, never stretch: by default, and further when the run
+  // would otherwise sit outside the plate.
+  const natural = el.offsetWidth;
+  if (natural > 0) {
+    const needed = budget / natural;
+    const squeeze = Math.max(minSqueeze, Math.min(defaultSqueeze, needed));
+    el.style.setProperty('transform', `scaleX(${squeeze.toFixed(3)})`, 'important');
+    // The separators undo this squeeze, so they keep their normal shape.
+    el.style.setProperty('--us-squeeze', squeeze.toFixed(3));
+  }
+  if (previousMax) el.style.setProperty('max-width', previousMax, previousPriority);
+  else el.style.removeProperty('max-width');
+  el.style.marginTop = '';
 }
 
 /** Sizes a briefcase's amount text for the active interior background.
@@ -612,6 +646,21 @@ dom.bgPickerBtn.addEventListener('click', (e) => {
 dom.closeBgPickerBtn.addEventListener('click', () => {
   dom.bgPickerPanel.style.display = 'none';
 });
+
+/* A web font that lands after the first measure changes the run's width — the
+   plate was fitted against the fallback and the real face is much wider — so
+   every US plate is fitted again once the fonts are ready. */
+function refitUsGridText() {
+  document.querySelectorAll('.usgrid-center .amount-val').forEach(el => {
+    if (el.textContent.trim()) applyInteriorAmountStyling(el);
+  });
+}
+if (document.fonts && document.fonts.addEventListener) {
+  document.fonts.addEventListener('loadingdone', refitUsGridText);
+}
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(refitUsGridText).catch(() => {});
+}
 
 // Apply saved backgrounds on page load
 applyInteriorBg(currentBgId);

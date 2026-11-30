@@ -1,7 +1,7 @@
 // ============================================
 // Suggest: Random Elimination Order
 // ============================================
-import { game, dom } from './game.js?v=106';
+import { game, dom } from './game.js?v=124';
 
 function generateSuggestion() {
   dom.suggestBody.innerHTML = '';

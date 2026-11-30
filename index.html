@@ -6,7 +6,8 @@
 <title>Deal or No Deal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Archivo+Black&family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@300;500;600;700&family=Americana+Condensed:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=118">
+<link rel="preload" as="font" type="font/ttf" href="fonts/EurostileExtendedBlack.ttf?v=2" crossorigin>
+<link rel="stylesheet" href="style.css?v=136">
 </head>
 <body>
 <div class="app">
@@ -159,9 +160,28 @@
     <div class="settings-title">Custom Models</div>
     <p class="models-hint">Each briefcase gets a picture square on its right. Paste an image link in a row, or copy an image and press <b>Ctrl+V</b> on a row — a pasted picture is shrunk and kept locally.</p>
     <p class="models-hint models-hint-random" id="modelsRandomHint" style="display:none;"><b>Disable Fixed Case Model</b> is on — these pictures are dealt to random cases at the start of every game, so a row's number is only where the picture is stored.</p>
+    <div class="model-kit-bar">
+      <input class="model-kit-name" id="modelKitName" type="text" maxlength="24" placeholder="Kit name (e.g. Anime)">
+      <button class="btn primary" id="modelKitSaveBtn" type="button">Save kit</button>
+      <button class="btn ghost" id="modelKitViewBtn" type="button">View kits</button>
+      <button class="btn ghost" id="modelKitNewBtn" type="button">New batch</button>
+    </div>
+    <div class="model-kits" id="modelKitsList" style="display:none;"></div>
     <div class="models-list" id="modelsList"></div>
     <div class="pb-save-row" style="margin-top:12px;">
       <button class="btn primary" id="closeModelsBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="models-panel" id="modelKitsPanel" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+  <div class="models-card kits-card">
+    <div class="settings-title">Saved Kits</div>
+    <p class="models-hint">Pick a kit to load its pictures onto the board. Loading replaces the current batch — save it first if you want to keep it.</p>
+    <div class="kits-grid" id="modelKitsGrid"></div>
+    <p class="models-hint kits-empty" id="modelKitsEmpty" style="display:none;">No kits saved yet — name your pictures above and press <b>Save kit</b>.</p>
+    <div class="pb-save-row" style="margin-top:12px;">
+      <button class="btn primary" id="closeModelKitsBtn" type="button">Close</button>
     </div>
   </div>
 </div>
@@ -354,11 +374,11 @@
     } catch (e) { /* localStorage may be unavailable for file:// */ }
     var isFile = window.location.protocol === 'file:';
     if (isFile) {
-      document.write('<script src="script.js?v=58"><\/script>');
+      document.write('<script src="script.js?v=59"><\/script>');
     } else {
       var s = document.createElement('script');
       s.type = 'module';
-      s.src = 'js/main.js?v=41';
+      s.src = 'js/main.js?v=63';
       document.body.appendChild(s);
     }
   })();

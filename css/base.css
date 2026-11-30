@@ -1,3 +1,14 @@
+  /* US Style value face: Eurostile Extended Black, the wide, heavy grotesque the
+     US case plates are printed in. Kept locally so it never depends on a webfont
+     CDN, and declared at its own weight so the browser uses it as drawn. */
+  @font-face{
+    font-family:'Eurostile Extended';
+    src:url('../fonts/EurostileExtendedBlack.ttf?v=2') format('truetype');
+    font-weight:400;
+    font-style:normal;
+    font-display:swap;
+  }
+
   :root{
     --bg-deep:#04060d;
     --bg-panel:#0d1526;

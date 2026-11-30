@@ -579,50 +579,93 @@
   /* ===== Case Interior Background Variants ===== */
   /* US Deal or No Deal style: CSS grid with wide center container */
   .case-interior.interior-usgrid {
-    background:#34373f;
+    /* Dark grout behind the tiles, like the show's set panel. */
+    background:#242a34;
     display:grid;
     grid-template-columns:repeat(8,1fr);
     grid-template-rows:repeat(6,1fr);
-    gap:2px;
-    padding:2px;
+    gap:1.5px;
+    padding:1.5px;
   }
   .usgrid-cell{
-    border-radius:1px;
+    border-radius:0;
   }
-  .usgrid-cell.blue{background:#4c525a;}
+  /* Flat slate panels: the grout between them is what draws the grid. */
+  .usgrid-cell.blue{
+    background:#3f4659;
+  }
   .usgrid-center{
     grid-column:2/8;
     grid-row:3/5;
-    background:#2a2827;
-    border-radius:1px;
+    /* Two full rows of the grid, so the plate is a solid block of the face. */
+    align-self:stretch;
+    height:auto;
+    background:#3d3a42;
+    border-radius:0;
     display:flex;
     align-items:center;
     justify-content:center;
+    /* The value is fitted to the plate, so nothing should ever leave it — even
+       for the frame before a late-loading font is re-measured. */
+    overflow:hidden;
   }
-  /* US Style only: value lives inside .usgrid-center (flex child, auto-centered) */
+  /* US Style only: value lives inside .usgrid-center (flex child, auto-centered).
+     Set in Eurostile Extended Black as drawn — the face is already wide and heavy,
+     so the old scaleX/scaleY stretch that faked it is gone, and the digits keep
+     their real stroke weights. fitUsGridText still sizes the run to the plate. */
   .usgrid-center .amount-val{
     position:static !important;
-    transform:scaleY(1.55) scaleX(1.65) !important;
+    transform:none !important;
     transform-origin:center center !important;
-    margin:-4px 0 0 4px !important;
-    padding:1px 0 !important;
+    margin:0 !important;
+    padding:0 0 0.02em !important;
     left:auto !important;
     top:auto !important;
     width:auto !important;
-    max-width:100% !important;
-    font-family:'Oswald','Arial Narrow',sans-serif !important;
-    font-weight:500 !important;
-    font-size:3.1rem !important;
+    /* The run keeps its natural width and is scaled as a whole by
+       fitUsGridText; clamping the box here would clip the glyphs instead. */
+    max-width:none !important;
+    overflow:visible !important;
+    font-family:'Eurostile Extended','Archivo Black',sans-serif !important;
+    font-weight:400 !important;
+    letter-spacing:0 !important;
+    font-size:3.4rem !important;
     line-height:1 !important;
     -webkit-text-stroke:0 !important;
     text-align:center;
     white-space:nowrap;
-    color:#d8dce2;
+    color:#f4f3f5;
   }
-  .briefcase.big .usgrid-center .amount-val{font-size:3.2rem !important;transform:scaleY(1.55) scaleX(1.65) !important;}
+  .briefcase.big .usgrid-center .amount-val{transform:none !important;}
   .briefcase.opened .usgrid-center .amount-val{font-size:0.5rem !important;transform:none !important;margin:0 !important;-webkit-text-stroke:0 !important;}
-  .usgrid-dollar{display:inline-block;font-family:'Arial Narrow',Arial,sans-serif;font-weight:700;font-size:0.75em;vertical-align:baseline;margin-right:0.08em;transform:scaleX(1.40) scaleY(1.12);transform-origin:center center;}
-  .usgrid-comma{display:inline-block;margin-left:-0.06em;margin-right:-0.04em;}
+  /* The separator keeps the plate's own comma — a small condensed mark that sits
+     below the baseline — instead of the extended face's wide comma. */
+  .usgrid-center .case-value-comma{
+    font-family:'Oswald','Arial',sans-serif !important;
+    font-weight:500 !important;
+    font-size:0.75em !important;
+    margin:0 0.08em 0 0.03em !important;
+    align-self:baseline;
+    /* The digits are squeezed horizontally to sit tall on the plate; the comma
+       cancels that squeeze (--us-squeeze comes from fitUsGridText) so it keeps
+       its normal shape instead of turning into a thin tick. */
+    display:inline-block;
+    position:relative;
+    top:0.16em;
+    transform:scaleX(calc(1 / var(--us-squeeze, 1)));
+    transform-origin:center center;
+  }
+  /* A currency mark is set smaller than the figures, the way the show's plate
+     carries it: it reads as a symbol, not another digit. */
+  .usgrid-center .briefcase-currency{
+    font-family:inherit !important;
+    font-weight:inherit !important;
+    font-size:0.72em !important;
+    line-height:1 !important;
+    align-self:center;
+    -webkit-text-stroke:0 !important;
+    margin-right:0.04em;
+  }
 
 
   /* ---------- Custom Models: picture square beside each briefcase ---------- */
@@ -666,6 +709,15 @@
     container-type:inline-size;
   }
   .case-grid.models-on .briefcase .num{
+    font-size:min(2.8rem, 56cqw);
+  }
+  /* The Your Case slot shows the same case, so its number follows the same rule:
+     with the picture squares on, the digits shrink with the case's own width
+     exactly like the ones on the shelf. */
+  body.models-on .your-case-holder{
+    container-type:inline-size;
+  }
+  body.models-on .your-case-holder .num{
     font-size:min(2.8rem, 56cqw);
   }
   /* Hidden until Settings → Custom Models (or the 🖼️ panel) switches it on. */

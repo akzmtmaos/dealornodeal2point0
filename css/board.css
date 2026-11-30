@@ -185,13 +185,14 @@
     box-shadow:none;
     transition:transform .3s ease, opacity .3s ease, background .3s ease, box-shadow .3s ease, color .3s ease;
   }
-  /* Michroma's ink sits low in its line box: measured at 14.08px the glyphs
-     cover 11px above the baseline and 2px below, which puts the ink centre
-     1.5px under the box centre (7.5% of the 20px box). Lifting by that much is
-     what makes the digits read centred in the plate. A percentage scales with
-     the compact mobile type as well. (The squares variant centres each cell.) */
+  /* Michroma's ink sits low in its line box, so the run is lifted back to the
+     plate's optical centre. The lift is the ink's own offset (0.7px of a 20px
+     box = 3.5%) and no more: anything larger over-corrects and the digits ride
+     high in the strip, which reads just as uncorrected as sitting low. A
+     percentage scales with the compact mobile type. (The squares variant
+     centres each cell.) */
   .board:not(.board-bg-squares) .amount-row > span{
-    transform:translateY(-7.5%);
+    transform:translateY(-3.5%);
   }
   .amount-row.eliminating{
     position:relative;

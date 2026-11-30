@@ -1,10 +1,10 @@
 // ============================================
 // Toolbar actions
 // ============================================
-import { game, dom } from './game.js?v=106';
-import { getValuesForCount, parsePrizeInput } from './helpers.js?v=124';
-import { renderBoard, renderAll, updateToolbar } from './render.js?v=115';
-import { assignCases } from './init.js?v=110';
+import { game, dom } from './game.js?v=124';
+import { getValuesForCount, parsePrizeInput } from './helpers.js?v=142';
+import { renderBoard, renderAll, updateToolbar } from './render.js?v=133';
+import { assignCases } from './init.js?v=128';
 
 function pulseGrid() {
   const cases = [...dom.caseGrid.querySelectorAll('.briefcase')];

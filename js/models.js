@@ -7,8 +7,8 @@
    either by pasting an image link or by copying an image and pressing Ctrl+V on
    a row. Pasted images are shrunk to a thumbnail data URL so a full set still
    fits comfortably in localStorage. */
-import { game, dom } from './game.js?v=106';
-import { logEvent } from './helpers.js?v=124';
+import { game, dom } from './game.js?v=124';
+import { logEvent } from './helpers.js?v=142';
 
 const STORAGE_KEY = 'dnd_model_images';
 const THUMB_SIZE = 96;          // pasted pictures are cropped to this square
@@ -209,11 +209,248 @@ function buildRows() {
   }
 }
 
+/* ---------- Saved kits ---------- */
+/* A kit is a snapshot of the whole set of pictures, kept under a name. Saving
+   the current batch leaves it in the shelf, "New batch" empties the rows so the
+   next set can be built from scratch, and Load swaps a saved kit back in. Each
+   kit holds a full copy of the images map, so loading never depends on whatever
+   the rows happen to contain at the time. */
+const KITS_KEY = 'dnd_model_kits';
+const KIT_BUDGET = 4_000_000; // rough character budget across every saved kit
+const MAX_KITS = 20;
+
+let kits = [];
+
+function loadKits() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KITS_KEY) || '[]');
+    kits = Array.isArray(raw)
+      ? raw.filter(k => k && typeof k.name === 'string' && k.images && typeof k.images === 'object')
+      : [];
+  } catch (e) {
+    kits = [];
+  }
+}
+
+function persistKits() {
+  try {
+    localStorage.setItem(KITS_KEY, JSON.stringify(kits));
+    return true;
+  } catch (e) {
+    logEvent('Could not save the kit — browser storage is full.');
+    return false;
+  }
+}
+
+function countPictures(list) {
+  return Object.values(list || {}).filter(Boolean).length;
+}
+
+const kitNameEl = () => document.getElementById('modelKitName');
+const kitListEl = () => document.getElementById('modelKitsList');
+const kitGridEl = () => document.getElementById('modelKitsGrid');
+const kitPanelEl = () => document.getElementById('modelKitsPanel');
+
+/** True when a kit's pictures are exactly the ones on the rows right now. */
+function isKitLoaded(kit) {
+  const kitUrls = kit.images || {};
+  const keys = Object.keys(images);
+  if (keys.length !== Object.keys(kitUrls).length) return false;
+  return keys.every(key => images[key] === kitUrls[key]);
+}
+
+/** Redraws the shelf of saved kits (hidden while nothing is saved). */
+function refreshKitsUI() {
+  renderKitsPanel();
+  const list = kitListEl();
+  if (!list) return;
+  list.innerHTML = '';
+  kits.forEach(kit => {
+    const row = document.createElement('div');
+    row.className = 'model-kit-row';
+    const label = document.createElement('span');
+    label.className = 'model-kit-label';
+    label.textContent = kit.name;
+    const count = document.createElement('span');
+    count.className = 'model-kit-count';
+    count.textContent = countPictures(kit.images);
+    const loadBtn = document.createElement('button');
+    loadBtn.className = 'model-kit-btn';
+    loadBtn.type = 'button';
+    loadBtn.dataset.load = kit.id;
+    loadBtn.textContent = 'Load';
+    const delBtn = document.createElement('button');
+    delBtn.className = 'model-kit-del';
+    delBtn.type = 'button';
+    delBtn.title = 'Delete kit';
+    delBtn.dataset.del = kit.id;
+    delBtn.textContent = '✕';
+    row.append(label, count, loadBtn, delBtn);
+    list.appendChild(row);
+  });
+  list.style.display = kits.length ? '' : 'none';
+}
+
+/* ---------- Kits view ---------- */
+/* The View kits button opens this card: one tile per saved kit, with a strip of
+   picture previews, the name and its picture count. Clicking a tile loads that
+   batch onto the rows and closes the view; the tile showing the batch already
+   on the rows reads "Loaded". */
+const KIT_PREVIEWS = 4;
+
+function renderKitsPanel() {
+  const grid = kitGridEl();
+  if (!grid) return;
+  grid.innerHTML = '';
+  kits.forEach(kit => {
+    const urls = Object.values(kit.images || {}).filter(Boolean);
+    const loaded = isKitLoaded(kit);
+    const card = document.createElement('div');
+    card.className = 'kit-card' + (loaded ? ' is-active' : '');
+    card.dataset.kit = kit.id;
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+
+    const thumbs = document.createElement('div');
+    thumbs.className = 'kit-thumbs';
+    urls.slice(0, KIT_PREVIEWS).forEach(url => {
+      const thumb = document.createElement('span');
+      thumb.className = 'kit-thumb';
+      thumb.style.backgroundImage = `url("${url}")`;
+      thumbs.appendChild(thumb);
+    });
+    if (urls.length > KIT_PREVIEWS) {
+      const more = document.createElement('span');
+      more.className = 'kit-thumb-more';
+      more.textContent = `+${urls.length - KIT_PREVIEWS}`;
+      thumbs.appendChild(more);
+    }
+    if (!urls.length) {
+      const empty = document.createElement('span');
+      empty.className = 'kit-thumb';
+      thumbs.appendChild(empty);
+    }
+
+    const foot = document.createElement('div');
+    foot.className = 'kit-card-foot';
+    const name = document.createElement('span');
+    name.className = 'kit-name';
+    name.textContent = kit.name;
+    name.title = kit.name;
+    const meta = document.createElement('span');
+    meta.className = 'kit-meta';
+    meta.textContent = loaded ? 'Loaded' : `${urls.length} · Load`;
+    foot.append(name, meta);
+
+    const del = document.createElement('button');
+    del.className = 'kit-del';
+    del.type = 'button';
+    del.title = 'Delete kit';
+    del.dataset.del = kit.id;
+    del.textContent = '✕';
+
+    card.append(thumbs, foot, del);
+    grid.appendChild(card);
+  });
+  const empty = document.getElementById('modelKitsEmpty');
+  if (empty) empty.style.display = kits.length ? 'none' : '';
+}
+
+function openKitsPanel() {
+  const panel = kitPanelEl();
+  if (!panel) return;
+  renderKitsPanel();
+  panel.style.display = 'flex';
+}
+
+function closeKitsPanel() {
+  const panel = kitPanelEl();
+  if (panel) panel.style.display = 'none';
+}
+
+/** Saves the current pictures under the typed name (or "Kit N" when blank).
+ *  A name already in the shelf is overwritten, so re-saving a kit is a tap. */
+function saveKit() {
+  const pictures = countPictures(images);
+  if (!pictures) {
+    logEvent('Add a picture before saving a kit.');
+    return;
+  }
+  const nameEl = kitNameEl();
+  const typed = nameEl ? nameEl.value.trim() : '';
+  const name = typed || `Kit ${kits.length + 1}`;
+  const snapshot = { ...images };
+  const existing = kits.find(k => k.name.toLowerCase() === name.toLowerCase());
+  if (!existing && kits.length >= MAX_KITS) {
+    logEvent(`Only ${MAX_KITS} kits can be saved — delete one first.`);
+    return;
+  }
+  // Every kit stores a full copy of the pictures, so the shelf gets its own
+  // budget on top of the live rows' one.
+  const used = kits.reduce((sum, k) => (k === existing ? sum : sum + JSON.stringify(k.images).length), 0);
+  if (used + JSON.stringify(snapshot).length > KIT_BUDGET) {
+    logEvent('Kit not saved — the saved kits are out of storage space.');
+    return;
+  }
+  if (existing) {
+    existing.images = snapshot;
+    existing.savedAt = new Date().toISOString();
+  } else {
+    kits.push({
+      id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name,
+      images: snapshot,
+      savedAt: new Date().toISOString(),
+    });
+  }
+  // On a full storage the shelf falls back to whatever really got written.
+  if (!persistKits()) loadKits();
+  if (nameEl) nameEl.value = '';
+  refreshKitsUI();
+  logEvent(existing
+    ? `Kit "${name}" updated with ${pictures} picture${pictures === 1 ? '' : 's'}.`
+    : `Kit "${name}" saved with ${pictures} picture${pictures === 1 ? '' : 's'}.`);
+}
+
+/** Swaps a saved kit's pictures in as the live set. */
+function loadKit(id) {
+  const kit = kits.find(k => k.id === id);
+  if (!kit) return;
+  images = { ...kit.images };
+  persist();
+  reshuffleModels();
+  document.dispatchEvent(new CustomEvent('dnd:models-changed'));
+  buildRows();
+  refreshKitsUI();
+  logEvent(`Kit "${kit.name}" loaded.`);
+}
+
+function deleteKit(id) {
+  const index = kits.findIndex(k => k.id === id);
+  if (index === -1) return;
+  const [gone] = kits.splice(index, 1);
+  if (!persistKits()) loadKits();
+  refreshKitsUI();
+  logEvent(`Kit "${gone.name}" deleted.`);
+}
+
+/** Empties the rows for a fresh set; the saved kits stay in the shelf. */
+function startNewBatch() {
+  images = {};
+  persist();
+  reshuffleModels();
+  document.dispatchEvent(new CustomEvent('dnd:models-changed'));
+  buildRows();
+  refreshKitsUI();
+  logEvent('New empty batch ready — the saved kits are untouched.');
+}
+
 function openPanel() {
   if (!dom.modelsPanel) return;
   // Opening the panel is the point of the feature, so it switches itself on.
   if (!enabled) setModelsEnabled(true);
   buildRows();
+  refreshKitsUI();
   dom.modelsPanel.style.display = 'flex';
 }
 
@@ -252,6 +489,7 @@ function shrinkToThumbnail(file, done) {
 /* ---------- Wiring ---------- */
 export function initModels() {
   load();
+  loadKits();
   game.customModels = enabled;
   if (dom.customModelsToggle) dom.customModelsToggle.checked = enabled;
   if (dom.disableFixedModelToggle) dom.disableFixedModelToggle.checked = disableFixed;
@@ -265,9 +503,73 @@ export function initModels() {
   });
   if (dom.closeModelsBtn) dom.closeModelsBtn.addEventListener('click', closePanel);
 
+  // Saved kits: save the live set, load a shelf entry back, or start empty.
+  refreshKitsUI();
+  const kitName = kitNameEl();
+  if (kitName) {
+    kitName.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      saveKit();
+    });
+  }
+  const kitSaveBtn = document.getElementById('modelKitSaveBtn');
+  if (kitSaveBtn) kitSaveBtn.addEventListener('click', saveKit);
+  const kitNewBtn = document.getElementById('modelKitNewBtn');
+  if (kitNewBtn) kitNewBtn.addEventListener('click', startNewBatch);
+  const kitViewBtn = document.getElementById('modelKitViewBtn');
+  if (kitViewBtn) kitViewBtn.addEventListener('click', openKitsPanel);
+  const kitsCloseBtn = document.getElementById('closeModelKitsBtn');
+  if (kitsCloseBtn) kitsCloseBtn.addEventListener('click', closeKitsPanel);
+  const kitGrid = kitGridEl();
+  if (kitGrid) {
+    const chooseKit = (card) => {
+      loadKit(card.dataset.kit);
+      closeKitsPanel();
+    };
+    kitGrid.addEventListener('click', (e) => {
+      // These clicks redraw the cards, which unmounts the button that was hit;
+      // keeping the event here stops the panels' outside-click handlers from
+      // reading the now-detached target as a click outside their card.
+      e.stopPropagation();
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) { deleteKit(delBtn.dataset.del); return; }
+      const card = e.target.closest('[data-kit]');
+      if (card) chooseKit(card);
+    });
+    kitGrid.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('[data-del]')) return;
+      const card = e.target.closest('[data-kit]');
+      if (!card) return;
+      e.preventDefault();
+      chooseKit(card);
+    });
+  }
+  const kitList = kitListEl();
+  if (kitList) kitList.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const loadBtn = e.target.closest('[data-load]');
+    if (loadBtn) { loadKit(loadBtn.dataset.load); return; }
+    const delBtn = e.target.closest('[data-del]');
+    if (delBtn) deleteKit(delBtn.dataset.del);
+  });
+
+  // Clicking anywhere outside the kits view closes it, like the other panels.
+  document.addEventListener('click', (e) => {
+    const panel = kitPanelEl();
+    if (!panel || panel.style.display !== 'flex') return;
+    if (e.target === kitViewBtn) return;
+    if (panel.querySelector('.kits-card').contains(e.target)) return;
+    closeKitsPanel();
+  });
+
   // Clicking anywhere outside the card closes it, like the other panels.
   document.addEventListener('click', (e) => {
     if (dom.modelsPanel.style.display !== 'flex') return;
+    // The kits view sits on top of this card; clicks in it are not "outside".
+    const kitsPanel = kitPanelEl();
+    if (kitsPanel && kitsPanel.contains(e.target)) return;
     if (e.target === dom.modelsBtn) return;
     if (dom.modelsPanel.querySelector('.models-card').contains(e.target)) return;
     closePanel();

@@ -1,12 +1,12 @@
 // ============================================
 // Init / New Game
 // ============================================
-import { game, dom } from './game.js?v=106';
-import { getValuesForCount, buildSchedule, shuffleArr, logEvent, resetGameLog } from './helpers.js?v=124';
-import { renderAll, renderGrid, renderBoard, updateToolbar } from './render.js?v=115';
-import { renderOffersHistory } from './banker.js?v=118';
-import { reshuffleModels } from './models.js?v=2';
-import { hideAll } from './center-stage.js?v=113';
+import { game, dom } from './game.js?v=124';
+import { getValuesForCount, buildSchedule, shuffleArr, logEvent, resetGameLog } from './helpers.js?v=142';
+import { renderAll, renderGrid, renderBoard, updateToolbar } from './render.js?v=133';
+import { renderOffersHistory } from './banker.js?v=136';
+import { reshuffleModels } from './models.js?v=23';
+import { hideAll } from './center-stage.js?v=131';
 
 export function initValues() {
   game.amounts = getValuesForCount(game.caseCount).map(v => ({ value: v, eliminated: false }));

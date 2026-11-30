@@ -89,9 +89,14 @@
     color:var(--ice);
     text-transform:uppercase;
   }
+  /* The slot holds the same briefcase the table does, so it takes the measured
+     width of a shelf case (see syncYourCaseSize in js/main.js) and derives its
+     height from the case's own 1:0.82 face instead of a fixed box. */
   .your-case-holder{
-    width:84px;height:69px;
-    flex:0 1 84px;
+    width:84px;
+    height:auto;
+    aspect-ratio:1/0.82;
+    flex:0 0 auto;
     min-width:0;
   }
   .your-case-holder.filled{

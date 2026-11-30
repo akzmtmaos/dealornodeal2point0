@@ -1,11 +1,11 @@
 // ============================================
 // Final Decision
 // ============================================
-import { game, dom } from './game.js?v=106';
-import { logEvent, fmt } from './helpers.js?v=124';
-import { renderGrid, eliminateBoardValue } from './render.js?v=115';
-import { revealCaseAnimated } from './center-stage.js?v=113';
-import { endGame } from './end.js?v=115';
+import { game, dom } from './game.js?v=124';
+import { logEvent, fmt } from './helpers.js?v=142';
+import { renderGrid, eliminateBoardValue } from './render.js?v=133';
+import { revealCaseAnimated } from './center-stage.js?v=131';
+import { endGame } from './end.js?v=133';
 
 export function showFinalDecision() {
   game.state = 'finalDecision';

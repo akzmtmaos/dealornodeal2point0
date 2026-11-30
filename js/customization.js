@@ -1,10 +1,10 @@
 // ============================================
 // Customization Picker (case interior + board value backgrounds)
 // ============================================
-import { game, dom } from './game.js?v=106';
-import { offerStripTickSound } from './sound.js?v=111';
-import { formatNumber, isPrizeText } from './helpers.js?v=124';
-import { renderBoard } from './render.js?v=115';
+import { game, dom } from './game.js?v=124';
+import { offerStripTickSound } from './sound.js?v=129';
+import { formatNumber, isPrizeText } from './helpers.js?v=142';
+import { renderBoard } from './render.js?v=133';
 
 /* ---------- Case Interior Background ---------- */
 const BG_OPTIONS = [
@@ -331,12 +331,16 @@ function renderOfferTileSquares() {
   // away so every branch below behaves as if no offer had been written yet.
   const statusShown = lastCaseCountText !== null && rawText === lastCaseCountText;
   const text = statusShown ? '' : rawText;
+  // With the prize board's own dollar sign switched on, the board already
+  // carries the mark on every row — the offer strip leaves it out and shows
+  // the figures alone, so the tile isn't a second, competing dollar sign.
+  const stripText = game.showCurrencyBoard && text.startsWith('$') ? text.slice(1) : text;
   const bgId = getBoardBgId();
   const squaresMode = OFFER_STRIP_BG_IDS.has(bgId);
   // Classic Yellow sets its strip's characters a touch smaller than Squares
   // does, so the tile carries the board it belongs to.
   tile.classList.toggle('offer-strip-classic', bgId === 'default');
-  const isAmount = !!text && OFFER_SQUARES_TEXT.test(text);
+  const isAmount = !!stripText && OFFER_SQUARES_TEXT.test(stripText);
   const decisionCells = OFFER_DECISION_CELLS[text];
   // While the banker is on the line the strip is either about to show an offer
   // or a decision, so the count gets out of the way and the strip sits blank
@@ -379,7 +383,7 @@ function renderOfferTileSquares() {
   // (55,500 -> [ ][5][5][,][5][0][0], 299 -> [ ][ ][2][9][9][ ][ ],
   // DEAL -> [ ][ ][D][E][A][L][ ]). Amounts of 7+ characters (like 1,000,000)
   // render at natural width with no padding.
-  const chars = isAmount ? text.split('') : decisionCells ? [...decisionCells] : statusCells ? [...statusCells] : [];
+  const chars = isAmount ? stripText.split('') : decisionCells ? [...decisionCells] : statusCells ? [...statusCells] : [];
   if (chars.length < SQ_FULL_WIDTH) {
     const padTotal = SQ_FULL_WIDTH - chars.length;
     const padLeft = Math.ceil(padTotal / 2);
@@ -498,18 +502,37 @@ function fitUsGridText(el) {
   const container = el.parentElement;
   if (!container) return;
   el.style.setProperty('font-size', '', 'important');
+  el.style.setProperty('transform', '', 'important');
   const maxW = container.clientWidth;
   const maxH = container.clientHeight;
   if (!maxW || !maxH) return;
-  // Measure the rendered box so both CSS scaleX and scaleY are included.
-  const heightRatio = el.textContent.length >= 8 ? 0.8 : 0.72;
-  const maxFontSize = 50;
-  let lo = 10, hi = maxFontSize, best = maxFontSize;
+  // The plate's max-width is !important in the stylesheet, so the inline lift
+  // has to be !important too or the run would still be measured clamped.
+  const previousMax = el.style.getPropertyValue('max-width');
+  const previousPriority = el.style.getPropertyPriority('max-width');
+  el.style.setProperty('max-width', 'none', 'important');
+  // The digits are sized by HEIGHT first — tall figures, like the show's — and
+  // only then squeezed sideways if the run would cross the plate's ends. That
+  // keeps them tall and narrow instead of shrinking to fit the width.
+  const heightRatio = el.textContent.length >= 8 ? 1 : 0.99;
+  const widthRatio = 0.94;
+  // Every value is squeezed by default, not just the long ones: the plate's
+  // figures are tall and narrow on the show, so even "5" or ".01" is set
+  // slightly condensed. Long runs are squeezed further, but never past the
+  // minimum or they turn into a thin smear of strokes.
+  const defaultSqueeze = 0.45;
+  const minSqueeze = 0.38;
+  const budget = maxW * widthRatio;
+  const maxFontSize = 220;
+  let lo = 10, hi = maxFontSize, best = Math.min(10, maxFontSize);
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
     el.style.setProperty('font-size', mid + 'px', 'important');
-    const rendered = el.getBoundingClientRect();
-    if (rendered.width <= maxW * 0.995 && rendered.height <= maxH * heightRatio) {
+    // offsetWidth/offsetHeight are LAYOUT sizes: getBoundingClientRect() would
+    // report the run through any transform on the case (the center-stage pop
+    // scales the case to 0.88 mid-animation), and a measured-smaller box fits
+    // a much bigger font than the plate can hold.
+    if (el.offsetHeight <= maxH * heightRatio && el.offsetWidth * minSqueeze <= budget) {
       best = mid;
       lo = mid + 1;
     } else {
@@ -517,7 +540,19 @@ function fitUsGridText(el) {
     }
   }
   el.style.setProperty('font-size', best + 'px', 'important');
-  el.style.marginTop = '-2px';
+  // Squeeze horizontally, never stretch: by default, and further when the run
+  // would otherwise sit outside the plate.
+  const natural = el.offsetWidth;
+  if (natural > 0) {
+    const needed = budget / natural;
+    const squeeze = Math.max(minSqueeze, Math.min(defaultSqueeze, needed));
+    el.style.setProperty('transform', `scaleX(${squeeze.toFixed(3)})`, 'important');
+    // The separators undo this squeeze, so they keep their normal shape.
+    el.style.setProperty('--us-squeeze', squeeze.toFixed(3));
+  }
+  if (previousMax) el.style.setProperty('max-width', previousMax, previousPriority);
+  else el.style.removeProperty('max-width');
+  el.style.marginTop = '';
 }
 
 /** Sizes a briefcase's amount text for the active interior background.
@@ -528,7 +563,27 @@ export function applyInteriorAmountStyling(el) {
     el.classList.toggle('big-val', el.textContent.length > 8);
   } else {
     fitUsGridText(el);
+    observeUsGridPlate(el);
   }
+}
+
+/* The fit is measured from the plate's own box, so a plate that changes size
+   after it was fitted keeps a stale size — the value reads too small on a
+   grown case and too cramped on a shrunk one (and the same page looks right
+   the moment a zoom triggers a re-render). Watching every plate keeps the
+   fit honest at any viewport size, zoom level or layout swap. */
+const usGridPlateObserver = typeof ResizeObserver === 'function'
+  ? new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const el = entry.target.querySelector('.amount-val');
+        if (el && el.textContent.trim()) fitUsGridText(el);
+      }
+    })
+  : null;
+
+function observeUsGridPlate(el) {
+  const plate = el.closest('.usgrid-center');
+  if (plate && usGridPlateObserver) usGridPlateObserver.observe(plate);
 }
 
 function buildUsGridHTML() {
@@ -629,6 +684,21 @@ dom.bgPickerBtn.addEventListener('click', (e) => {
 dom.closeBgPickerBtn.addEventListener('click', () => {
   dom.bgPickerPanel.style.display = 'none';
 });
+
+/* A web font that lands after the first measure changes the run's width — the
+   plate was fitted against the fallback and the real face is much wider — so
+   every US plate is fitted again once the fonts are ready. */
+function refitUsGridText() {
+  document.querySelectorAll('.usgrid-center .amount-val').forEach(el => {
+    if (el.textContent.trim()) applyInteriorAmountStyling(el);
+  });
+}
+if (document.fonts && document.fonts.addEventListener) {
+  document.fonts.addEventListener('loadingdone', refitUsGridText);
+}
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(refitUsGridText).catch(() => {});
+}
 
 // Apply saved backgrounds on page load
 applyInteriorBg(currentBgId);

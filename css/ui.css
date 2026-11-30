@@ -635,6 +635,200 @@
   }
   .model-clear:hover{color:var(--danger);border-color:var(--danger);}
 
+  /* Saved kits: a name field and two buttons above the rows, then one line per
+     saved kit with its picture count, Load and a delete cross. */
+  .model-kit-bar{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:8px;
+  }
+  .model-kit-name{
+    flex:1;
+    min-width:0;
+    padding:6px 8px;
+    border-radius:8px;
+    border:1px solid rgba(139,147,168,0.28);
+    background:rgba(255,255,255,0.05);
+    color:var(--ivory);
+    font-family:'Inter',sans-serif;
+    font-size:0.72rem;
+    outline:none;
+  }
+  .model-kit-name:focus{border-color:var(--gold-dim);}
+  .model-kit-name::placeholder{color:var(--muted);}
+  .model-kit-bar .btn{
+    flex:0 0 auto;
+    padding:5px 9px;
+    font-size:0.66rem;
+    letter-spacing:0.03em;
+  }
+  .model-kits{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    max-height:104px;
+    overflow-y:auto;
+    margin-bottom:8px;
+    padding-right:2px;
+  }
+  .model-kit-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:4px 7px;
+    border-radius:8px;
+    border:1px solid rgba(231,187,77,0.18);
+    background:rgba(231,187,77,0.06);
+  }
+  .model-kit-label{
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-family:'Inter',sans-serif;
+    font-size:0.7rem;
+    color:var(--ivory);
+  }
+  .model-kit-count{
+    flex:0 0 auto;
+    font-family:'Oswald',sans-serif;
+    font-size:0.64rem;
+    color:var(--gold);
+    opacity:0.85;
+  }
+  .model-kit-btn{
+    flex:0 0 auto;
+    padding:3px 8px;
+    border-radius:6px;
+    border:1px solid rgba(231,187,77,0.4);
+    background:rgba(231,187,77,0.12);
+    color:var(--gold);
+    font-family:'Inter',sans-serif;
+    font-size:0.64rem;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .model-kit-btn:hover{background:rgba(231,187,77,0.24);}
+  .model-kit-del{
+    flex:0 0 auto;
+    width:22px;
+    height:22px;
+    border-radius:6px;
+    border:1px solid rgba(139,147,168,0.25);
+    background:rgba(255,255,255,0.03);
+    color:var(--muted);
+    font-size:0.64rem;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .model-kit-del:hover{color:var(--danger);border-color:var(--danger);}
+
+  /* Saved kits view: a grid of kit cards with picture previews. Clicking a card
+     loads that batch; the kit currently on the rows carries a Loaded badge. */
+  .kits-card{
+    width:min(92vw,520px);
+  }
+  .kits-grid{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:8px;
+    padding-right:2px;
+  }
+  .kit-card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:8px;
+    border-radius:10px;
+    border:1px solid rgba(139,147,168,0.28);
+    background:rgba(255,255,255,0.04);
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .kit-card:hover{
+    border-color:rgba(231,187,77,0.55);
+    background:rgba(231,187,77,0.09);
+    transform:translateY(-1px);
+  }
+  .kit-card.is-active{
+    border-color:rgba(231,187,77,0.85);
+    background:rgba(231,187,77,0.14);
+    box-shadow:0 0 0 1px rgba(231,187,77,0.35) inset;
+  }
+  .kit-thumbs{
+    display:flex;
+    gap:3px;
+    height:44px;
+  }
+  .kit-thumb{
+    flex:1 1 0;
+    min-width:0;
+    border-radius:6px;
+    border:1px solid rgba(255,255,255,0.12);
+    background-color:rgba(255,255,255,0.06);
+    background-size:cover;
+    background-position:center;
+  }
+  .kit-thumb-more{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 6px;
+    border-radius:6px;
+    border:1px solid rgba(231,187,77,0.35);
+    background:rgba(231,187,77,0.12);
+    color:var(--gold);
+    font-family:'Oswald',sans-serif;
+    font-size:0.66rem;
+  }
+  .kit-card-foot{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:6px;
+  }
+  .kit-name{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-family:'Inter',sans-serif;
+    font-size:0.74rem;
+    color:var(--ivory);
+  }
+  .kit-meta{
+    flex:0 0 auto;
+    font-family:'Oswald',sans-serif;
+    font-size:0.62rem;
+    letter-spacing:0.04em;
+    color:var(--gold);
+    opacity:0.9;
+  }
+  .kit-del{
+    position:absolute;
+    top:4px;
+    right:4px;
+    width:20px;
+    height:20px;
+    border-radius:5px;
+    border:1px solid rgba(0,0,0,0.35);
+    background:rgba(0,0,0,0.6);
+    color:var(--muted);
+    font-size:0.6rem;
+    line-height:1;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .kit-del:hover{color:var(--danger);border-color:var(--danger);}
+  .kits-empty{margin:6px 0 0;}
+
   /* Custom Models: note shown while "Disable Fixed Case Model" is on */
   .models-hint-random{
     color:var(--gold);

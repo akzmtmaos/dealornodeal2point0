@@ -1,14 +1,14 @@
 // ============================================
 // Settings gear
 // ============================================
-import { game, dom } from './game.js?v=106';
-import { MIN_CASE_COUNT, MAX_CASE_COUNT } from './game.js?v=106';
-import { logEvent, fmtDisplayBoard } from './helpers.js?v=124';
-import { renderGrid, renderYourCase } from './render.js?v=115';
-import { refreshCurrencyDisplay } from './render.js?v=115';
-import { applySfxLevel } from './sound.js?v=111';
-import { newGame } from './init.js?v=110';
-import { setModelsEnabled, setFixedCaseModelDisabled } from './models.js?v=2';
+import { game, dom } from './game.js?v=124';
+import { MIN_CASE_COUNT, MAX_CASE_COUNT } from './game.js?v=124';
+import { logEvent, fmtDisplayBoard } from './helpers.js?v=142';
+import { renderGrid, renderYourCase } from './render.js?v=133';
+import { refreshCurrencyDisplay } from './render.js?v=133';
+import { applySfxLevel } from './sound.js?v=129';
+import { newGame } from './init.js?v=128';
+import { setModelsEnabled, setFixedCaseModelDisabled } from './models.js?v=23';
 
 dom.settingsGear.addEventListener('click', (e) => {
   e.stopPropagation();

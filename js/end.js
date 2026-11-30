@@ -1,11 +1,11 @@
 // ============================================
 // End Game
 // ============================================
-import { game, dom } from './game.js?v=106';
-import { fmt } from './helpers.js?v=124';
-import { renderAll } from './render.js?v=115';
-import { triggerDangerFlash } from './helpers.js?v=124';
-import { newGame } from './init.js?v=110';
+import { game, dom } from './game.js?v=124';
+import { fmt } from './helpers.js?v=142';
+import { renderAll } from './render.js?v=133';
+import { triggerDangerFlash } from './helpers.js?v=142';
+import { newGame } from './init.js?v=128';
 
 export function endGame(mode, chosenCase, otherCase) {
   game.state = 'ended';
