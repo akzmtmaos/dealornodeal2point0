@@ -80,8 +80,11 @@
   }
 
   /* ---------- Stage: Your Case ---------- */
-  .stage{display:flex;justify-content:center;margin-top:18px;}
-  .your-case-slot{display:flex;flex-direction:column;align-items:center;gap:8px;}
+  /* The slot sits right under the case table: its case is the same size as a
+     shelf case, so a spare gap under the last shelf only made it look small and
+     stranded down at the bottom of the panel. */
+  .stage{display:flex;justify-content:center;margin-top:-2px;}
+  .your-case-slot{display:flex;flex-direction:column;align-items:center;gap:4px;}
   .your-case-label{
     font-family:'Oswald',sans-serif;
     font-size:0.72rem;
@@ -90,16 +93,21 @@
     text-transform:uppercase;
   }
   /* The slot holds the same briefcase the table does, so it takes the measured
-     width of a shelf case (see syncYourCaseSize in js/main.js) and derives its
-     height from the case's own 1:0.82 face instead of a fixed box. */
+     width and height of the biggest shelf case (see syncYourCaseSize in
+     js/main.js); the ratio below is only the first-paint stand-in. */
   .your-case-holder{
     width:84px;
     height:auto;
     aspect-ratio:1/0.82;
     flex:0 0 auto;
     min-width:0;
+    container-type:inline-size;
   }
-  .your-case-holder.filled{
-    box-shadow:0 0 0 4px rgba(231,187,77,0.15), 0 12px 26px rgba(0,0,0,0.4);
+  /* The slot is sized in px, so its number follows the case's width instead of
+     the fixed table size — same 0.53 of the case width a shelf case prints. */
+  .your-case-holder .num{
+    font-size:53cqw;
   }
+  /* No extra halo or drop shadow on the filled slot: a shelf case has neither,
+     and the gold ring only made Your Case look like a different object. */
 

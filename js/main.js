@@ -37,14 +37,30 @@ document.addEventListener('dnd:models-changed', () => renderGrid());
 
 // ---- Your Case: the size of a case on the shelf ----
 // The slot shows the same briefcase the table does, so it copies the measured
-// width of an actual shelf case — Custom Models narrows the table cases, a big
-// case count packs them tighter — and the case face's own ratio gives the
-// matching height. Every grid rebuild re-measures, so the two always agree.
+// size of a shelf case — Custom Models narrows the table cases, a big case count
+// packs them tighter. Rows can differ by a few pixels (a staggered row packs one
+// more case into the same width), and the slot has to read as the same case as
+// the table, so it takes the biggest one on the shelf and copies its width and
+// height outright instead of deriving the height from a ratio. Every grid
+// rebuild re-measures, so the two always agree.
+//
+// The slot runs a touch larger than the table: a case packed between a shelf and
+// its neighbours reads bigger than the same case standing alone in empty space,
+// so a 1:1 copy looked smaller than the table even with identical pixels.
+const YOUR_CASE_SCALE = 1.2;
+
 function syncYourCaseSize() {
-  const first = dom.caseGrid.querySelector('.case-row .briefcase');
-  const width = first ? first.getBoundingClientRect().width : 0;
+  let width = 0;
+  let height = 0;
+  dom.caseGrid.querySelectorAll('.case-row .briefcase').forEach((el) => {
+    if (el.offsetWidth > width) {
+      width = el.offsetWidth;
+      height = el.offsetHeight;
+    }
+  });
   if (!width) return;
-  dom.yourCaseHolder.style.width = width + 'px';
+  dom.yourCaseHolder.style.width = Math.round(width * YOUR_CASE_SCALE) + 'px';
+  dom.yourCaseHolder.style.height = Math.round(height * YOUR_CASE_SCALE) + 'px';
 }
 syncYourCaseSize();
 new MutationObserver(syncYourCaseSize).observe(dom.caseGrid, { childList: true });
