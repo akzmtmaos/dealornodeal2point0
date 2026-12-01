@@ -21,7 +21,10 @@
   .game-layout{
     display:flex;
     gap:26px;
-    align-items:flex-end;
+    /* Centre the shelf in the row: when the prize board is the taller column,
+       bottom-aligning pushed the whole case table down and left a void above
+       it. Centring keeps the cases and Your Case on the room's midline. */
+    align-items:center;
     justify-content:center;
     /* The prize board stays to the right of the cases at every width — it never
        drops underneath them. The cases give up width first. */
