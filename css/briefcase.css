@@ -592,7 +592,7 @@
   }
   /* Flat slate panels: the grout between them is what draws the grid. */
   .usgrid-cell.blue{
-    background:#3f4659;
+    background:#4a5461;
   }
   .usgrid-center{
     grid-column:2/8;
@@ -600,7 +600,7 @@
     /* Two full rows of the grid, so the plate is a solid block of the face. */
     align-self:stretch;
     height:auto;
-    background:#3d3a42;
+    background:#363436;
     border-radius:0;
     display:flex;
     align-items:center;
@@ -631,10 +631,15 @@
     letter-spacing:0 !important;
     font-size:3.4rem !important;
     line-height:1 !important;
-    -webkit-text-stroke:0 !important;
+    /* Eurostile Extended Black reads a touch too heavy at its normal size —
+       the strokes fatten as the type is rasterised small. A hair of stroke in
+       the plate's own colour (a fraction of the font size, so it scales with
+       the type) shaves the glyph edges evenly, which keeps the value the same
+       weight at any zoom instead of only looking thin when zoomed in. */
+    -webkit-text-stroke:0.015em #363436 !important;
     text-align:center;
     white-space:nowrap;
-    color:#f4f3f5;
+    color:#e8dee3;
   }
   .briefcase.big .usgrid-center .amount-val{transform:none !important;}
   .briefcase.opened .usgrid-center .amount-val{font-size:0.5rem !important;transform:none !important;margin:0 !important;-webkit-text-stroke:0 !important;}
