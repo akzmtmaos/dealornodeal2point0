@@ -2,16 +2,19 @@
 // Case click logic
 // ============================================
 import { game, dom } from './game.js?v=124';
-import { fmt, logEvent } from './helpers.js?v=142';
-import { renderGrid, renderYourCase, renderAll, eliminateBoardValue } from './render.js?v=133';
+import { fmt, logEvent } from './helpers.js?v=144';
+import { renderGrid, renderYourCase, renderAll, eliminateBoardValue } from './render.js?v=137';
 import { revealCaseAnimated, finishPendingReveal, CONTINUE_PAUSE_MS, setPeekAvailable } from './center-stage.js?v=131';
-import { triggerBankerOffer, triggerHypotheticalOffer } from './banker.js?v=136';
+import { triggerBankerOffer, triggerHypotheticalOffer } from './banker.js?v=137';
 import { updateStatus } from './center-stage.js?v=131';
+import { isIntroBlocking } from './intro.js?v=6';
 
 // How long a played case hangs about on the table, dimmed, before it goes.
 const OPENED_LINGER_MS = 5000;
 
 export function onCaseClick(n) {
+  // The START panel and its prize-ladder reveal own the screen until they end.
+  if (isIntroBlocking()) return;
   if (game.state === 'setup' && game.yourCase === null) {
     game.yourCase = n;
     game.state = 'playing';

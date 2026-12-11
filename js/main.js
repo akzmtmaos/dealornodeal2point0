@@ -6,26 +6,24 @@
 // Import all modules (side effects wire up event listeners)
 import './settings.js?v=133';
 import './toolbar.js?v=130';
-import './banker.js?v=136';
+import './banker.js?v=137';
 import './counter.js?v=125';
 import './prize-board.js?v=133';
-import './suggest.js?v=131';
 import './randomizer2.js?v=20';
-import './customization.js?v=145';
+import './customization.js?v=148';
+import './intro.js?v=6';
 
 // Import init for startup
 import { game, dom } from './game.js?v=124';
 import { initValues, newGame } from './init.js?v=128';
 import { initModels } from './models.js?v=23';
-import { initWheel } from './wheel.js?v=28';
-import { initColorController } from './color-controller.js?v=20';
-import { renderGrid } from './render.js?v=133';
+import { initColorController } from './color-controller.js?v=21';
+import { renderGrid } from './render.js?v=137';
 
 // ---- Go ----
 dom.caseCountInput.value = dom.caseCountInput.defaultValue;
 // Models load first so the very first grid render already has its pictures.
 initModels();
-initWheel();
 // Colours first, so the very first paint is already in the chosen room.
 initColorController();
 initValues();

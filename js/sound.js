@@ -145,6 +145,87 @@ export function playRevealSound(value) {
   }
 }
 
+/** True when sound is on and loud enough to hear. */
+function sfxOn() {
+  return game.sfxEnabled && game.sfxVolumePercent > 0;
+}
+
+/** A soft sustained synth note: gentle attack, long hold, slow release. Used
+ *  under the prize-board reveal so the two-second hold is never silent. */
+function schedulePad(ctx, freq, startAt, holdSec, peak) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  filter.type = 'lowpass';
+  filter.frequency.value = 2400;
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.exponentialRampToValueAtTime(peak, startAt + 0.22);
+  gain.gain.setValueAtTime(peak, startAt + holdSec);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + holdSec + 0.45);
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioMasterGain || ctx.destination);
+  osc.start(startAt);
+  osc.stop(startAt + holdSec + 0.55);
+}
+
+/** Prize-board reveal, part one: a rising synth swell plus a soft sustained
+ *  chord that fills the moment the biggest value sits at the centre. */
+export function introRevealSound() {
+  if (!sfxOn()) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  // The swell: low note climbing, with a shimmer on top.
+  scheduleTone(ctx, 'sine', 96, t, 0.55, 0.14, 240, 1200);
+  scheduleTone(ctx, 'triangle', 240, t + 0.1, 0.5, 0.05, 520, 3200);
+  scheduleTone(ctx, 'sine', 704, t + 0.22, 0.4, 0.035, 1056, 5200);
+  // The hold: a quiet major chord under the value on show.
+  [220, 277.18, 329.63].forEach((freq, i) => {
+    schedulePad(ctx, freq, t + 0.35 + i * 0.05, 1.9, 0.032);
+  });
+}
+
+/** Prize-board reveal, part two: a falling whoosh while the biggest value
+ *  slides from the centre back to its own slot. */
+export function introTravelSound(durMs) {
+  if (!sfxOn()) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const dur = Math.max(0.2, (durMs || 620) / 1000);
+  scheduleTone(ctx, 'triangle', 660, t, dur, 0.07, 180, 2600);
+  scheduleTone(ctx, 'sine', 330, t, dur, 0.045, 110, 900);
+  playNoiseBurst(ctx, t, dur, 0.03, 2600);
+}
+
+/** Prize-board reveal, part three: one short ping for each value that lights
+ *  up in its own slot. The pitch steps up so the run has direction. */
+export function introRowBlipSound(index) {
+  if (!sfxOn()) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const step = Math.max(0, index | 0);
+  const freq = 784 + step * 96;
+  scheduleTone(ctx, 'triangle', freq, t, 0.12, 0.05, freq * 1.5, 6000);
+}
+
+/** Prize-board reveal, part four: a soft resolving chord when the whole board
+ *  is back and the game can begin. */
+export function introFinishSound() {
+  if (!sfxOn()) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [523.25, 659.25, 783.99].forEach((freq, i) => {
+    scheduleTone(ctx, 'sine', freq, t + i * 0.045, 0.75, 0.06, null, 4200);
+  });
+  scheduleTone(ctx, 'sine', 130.81, t, 0.7, 0.09, null, 700);
+}
+
 /** Kicks off the accelerating drumroll that runs while a case opens (auto
  *  reveals only — the manual drag version has its own pacing). */
 export function startTensionRoll(durSec) {

@@ -2,9 +2,9 @@
 // Init / New Game
 // ============================================
 import { game, dom } from './game.js?v=124';
-import { getValuesForCount, buildSchedule, shuffleArr, logEvent, resetGameLog } from './helpers.js?v=142';
-import { renderAll, renderGrid, renderBoard, updateToolbar } from './render.js?v=133';
-import { renderOffersHistory } from './banker.js?v=136';
+import { getValuesForCount, buildSchedule, shuffleArr, logEvent, resetGameLog } from './helpers.js?v=144';
+import { renderAll, renderGrid, renderBoard, updateToolbar } from './render.js?v=137';
+import { renderOffersHistory } from './banker.js?v=137';
 import { reshuffleModels } from './models.js?v=23';
 import { hideAll } from './center-stage.js?v=131';
 

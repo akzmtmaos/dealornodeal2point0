@@ -9,6 +9,17 @@
     font-display:swap;
   }
 
+  /* Hex plate value face: Librestile Extended Bold. Same skeleton as the US
+     Black cut but a weight lighter, which is what the hex value needs — its
+     plate is smaller, so the Black strokes read too fat there. */
+  @font-face{
+    font-family:'Librestile Ext';
+    src:url('../fonts/LibrestileExtBold.ttf?v=1') format('truetype');
+    font-weight:400;
+    font-style:normal;
+    font-display:swap;
+  }
+
   :root{
     --bg-deep:#04060d;
     --bg-panel:#0d1526;
@@ -45,6 +56,9 @@
     --shelf-a:#ffd84d;
     --shelf-b:#ff3b3b;
     --shelf-accent:#2b6fff;
+    /* Colour Controller: the two colours that flow along the shelf rails. */
+    --shelf-flow-a:#ffd84d;
+    --shelf-flow-b:#2b6fff;
 
     --shadow-deep:0 20px 50px rgba(0,0,0,0.55);
   }

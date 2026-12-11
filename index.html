@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Archivo+Black&family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@300;500;600;700&family=Americana+Condensed:wght@700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/ttf" href="fonts/EurostileExtendedBlack.ttf?v=2" crossorigin>
-<link rel="stylesheet" href="style.css?v=146">
+<link rel="stylesheet" href="style.css?v=156">
 </head>
 <body>
 <div class="app">
@@ -41,6 +41,11 @@
       </div>
     </div>    <div class="board-panel">
           <div class="board-panel-inner">
+        <div class="board-start" id="boardStart">
+          <div class="board-start-kicker">Deal or No Deal</div>
+          <button class="board-start-btn" id="startGameBtn" type="button">START</button>
+          <div class="board-start-hint">Press START to reveal the prize board</div>
+        </div>
         <div class="banker-offer-tile" id="bankerOfferDisplay"></div>
         <div class="board" id="board">
           <div class="board-col" id="boardColLow"></div>
@@ -56,9 +61,7 @@
   <button class="settings-gear" id="settingsGear" title="Settings" aria-label="Settings">⚙</button>
   <button class="settings-gear pb-select-btn" id="pbSelectBtn" title="Prize Board Selection" aria-label="Prize Board Selection">🏆</button>
   <button class="board-save-btn" id="boardSaveBtn" title="Save to Prize Board Selection">💾</button>
-  <button class="settings-gear pb-select-btn" id="suggestBtn" title="Suggest Elimination Order" aria-label="Suggest Elimination Order">🎲</button>
   <button class="settings-gear pb-select-btn" id="randomizer2Btn" title="Randomizer Beta Test 2 — highlight what to open" aria-label="Randomizer Beta Test 2">🎯</button>
-  <button class="settings-gear pb-select-btn" id="wheelBtn" title="Wheel Decider — spin for Deal or No Deal" aria-label="Wheel Decider">🎡</button>
   <button class="emoji-btn" id="editToggle" title="Edit Values">✎</button>
   <button class="emoji-btn" id="saveValuesBtn" title="Save Values">💾</button>
   <button class="emoji-btn" id="resetValuesBtn" title="Reset">↻</button>
@@ -186,31 +189,10 @@
   </div>
 </div>
 
-<div class="wheel-panel" id="wheelPanel" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
-  <div class="wheel-card">
-    <div class="settings-title">🎡 Wheel Decider</div>
-    <p class="models-hint">Can't make up your mind? The <b>Deal</b> slice grows every round — spin for a verdict.</p>
-    <div class="wheel-stage">
-      <div class="wheel-pointer"></div>
-      <div class="wheel-disc" id="wheelDisc">
-        <span class="wheel-label" id="wheelDealLabel">DEAL</span>
-        <span class="wheel-label" id="wheelNoDealLabel">NO DEAL</span>
-      </div>
-      <div class="wheel-hub"></div>
-    </div>
-    <div class="wheel-odds" id="wheelOdds">Round 1</div>
-    <div class="wheel-result" id="wheelResult" aria-live="polite">Spin to decide</div>
-    <div class="pb-save-row" style="margin-top:10px;">
-      <button class="btn primary" id="wheelSpinBtn">Spin</button>
-      <button class="btn" id="closeWheelBtn">Close</button>
-    </div>
-  </div>
-</div>
-
 <div class="color-panel" id="colorPanel" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
   <div class="color-card">
     <div class="settings-title">🖌️ Color Controller</div>
-    <p class="models-hint">The room's background, the good-news shelf and the bad-news shelf, chosen to sit together. Pick a set and the whole board follows.</p>
+    <p class="models-hint">The room's background, the good-news shelf and the bad-news shelf, chosen to sit together. Pick a set and the whole board follows. Color 1 and Color 2 paint the moving shelf stripes.</p>
     <div class="color-grid" id="colorGrid"></div>
     <div class="color-custom">
       <div class="color-custom-title">Mix your own</div>
@@ -230,21 +212,22 @@
           <input type="color" id="customBadInput">
           <b id="customBadHex">#ff3b3b</b>
         </label>
+        <label class="color-field">
+          <span>Color 1</span>
+          <input type="color" id="customFlow1Input">
+          <b id="customFlow1Hex">#ffd84d</b>
+        </label>
+        <label class="color-field">
+          <span>Color 2</span>
+          <input type="color" id="customFlow2Input">
+          <b id="customFlow2Hex">#2b6fff</b>
+        </label>
       </div>
     </div>
     <div class="pb-save-row" style="margin-top:12px;">
       <button class="btn primary" id="closeColorBtn">Done</button>
     </div>
   </div>
-</div>
-
-<div class="suggest-panel" id="suggestPanel" style="display:none;">
-  <div class="suggest-header">
-    <span class="settings-title" style="margin:0;">🎲 Suggested Elimination Order</span>
-    <button class="suggest-close-btn" id="closeSuggestBtn">✕</button>
-  </div>
-  <div class="suggest-body" id="suggestBody"></div>
-  <button class="btn primary" id="suggestRegenBtn" style="width:100%;margin-top:8px;">🎲 Regenerate</button>
 </div>
 
 <div class="bg-picker-panel" id="bgPickerPanel" style="display:none;">
@@ -256,6 +239,8 @@
     </div>
     <div class="cust-tab-content active" id="custTabContentInterior">
       <div class="bg-picker-grid" id="bgPickerGrid"></div>
+      <div class="cust-subtitle">Case Value Font</div>
+      <div class="bg-picker-grid cust-font-grid" id="caseFontPickerGrid"></div>
     </div>
     <div class="cust-tab-content" id="custTabContentBoard">
       <div class="bg-picker-grid" id="boardBgPickerGrid"></div>
@@ -374,11 +359,11 @@
     } catch (e) { /* localStorage may be unavailable for file:// */ }
     var isFile = window.location.protocol === 'file:';
     if (isFile) {
-      document.write('<script src="script.js?v=59"><\/script>');
+      document.write('<script src="script.js?v=60"><\/script>');
     } else {
       var s = document.createElement('script');
       s.type = 'module';
-      s.src = 'js/main.js?v=65';
+      s.src = 'js/main.js?v=75';
       document.body.appendChild(s);
     }
   })();

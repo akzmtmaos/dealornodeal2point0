@@ -2,10 +2,10 @@
 // Center-stage opening animation
 // ============================================
 import { game, dom } from './game.js?v=124';
-import { setBriefcaseAmount, isBigValue, isLowValue, isHighestRemaining, triggerDangerFlash, triggerYellowFlash } from './helpers.js?v=142';
-import { caseInnerMarkup, flashTableShelves, clearShelfFlash } from './render.js?v=133';
-import { applyInteriorBg, getInteriorBgId, applyInteriorAmountStyling } from './customization.js?v=145';
-import { revealSoundLow, revealSoundHigh, playRevealSound, startTensionRoll, stopBankerRingLoop } from './sound.js?v=129';
+import { setBriefcaseAmount, isBigValue, isLowValue, isHighestRemaining, triggerDangerFlash, triggerYellowFlash } from './helpers.js?v=144';
+import { caseInnerMarkup, flashTableShelves, clearShelfFlash } from './render.js?v=137';
+import { applyInteriorBg, getInteriorBgId, applyInteriorAmountStyling } from './customization.js?v=148';
+import { revealSoundLow, revealSoundHigh, playRevealSound, startTensionRoll, stopBankerRingLoop } from './sound.js?v=131';
 
 export function hideAll() {
   awaitingContinue = false;

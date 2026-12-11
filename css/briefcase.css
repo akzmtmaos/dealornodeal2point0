@@ -75,7 +75,7 @@
     position:absolute;
     top:calc(100% + 2px);
     height:6px;
-    background:repeating-linear-gradient(90deg, var(--shelf-a) 0, var(--shelf-accent) 25%, var(--shelf-a) 50%);
+    background:repeating-linear-gradient(90deg, var(--shelf-flow-a) 0, var(--shelf-flow-b) 25%, var(--shelf-flow-a) 50%);
     background-size:200% 100%;
     box-shadow:0 2px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
   }
@@ -118,7 +118,7 @@
     position:absolute;
     top:0;
     height:100%;
-    background:repeating-linear-gradient(90deg, var(--shelf-a) 0, var(--shelf-accent) 25%, var(--shelf-a) 50%);
+    background:repeating-linear-gradient(90deg, var(--shelf-flow-a) 0, var(--shelf-flow-b) 25%, var(--shelf-flow-a) 50%);
     background-size:200% 100%;
     box-shadow:0 2px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
   }
@@ -140,7 +140,7 @@
     position:absolute;
     top:0;
     height:100%;
-    background:repeating-linear-gradient(90deg, var(--shelf-a) 0, var(--shelf-accent) 25%, var(--shelf-a) 50%);
+    background:repeating-linear-gradient(90deg, var(--shelf-flow-a) 0, var(--shelf-flow-b) 25%, var(--shelf-flow-a) 50%);
     background-size:200% 100%;
     box-shadow:0 2px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
   }
@@ -325,7 +325,7 @@
 
   .amount-val{
     position:absolute;left:50%;top:53.25%;
-    transform:translate(-50%,-50%) scaleY(1.7) scaleX(1.1);
+    transform:translate(-50%,-50%) scaleY(calc(1.7 * var(--case-value-yscale,1))) scaleX(calc(1.1 * var(--case-value-xscale,1)));
     transform-origin:center center;
     display:inline-flex;align-items:center;justify-content:center;
     width:max-content;
@@ -336,21 +336,28 @@
        its bottom edge, so a separator is never cut in half. */
     overflow:clip;
     overflow-clip-margin:0.5em;
-    font-family:'Michroma',sans-serif;
+    /* The display face is a user setting (Michroma or Eurostile), read from a
+       variable so one swap reaches every case; US Style still pins its own. */
+    font-family:var(--case-value-font,'Michroma'),sans-serif;
     font-weight:400;
     font-size:2rem;
     /* The value is painted in the case's own plate colour rather than pure
        white, so it looks printed on the briefcase, not pasted over it. */
     color:#d8dce2;
-    -webkit-text-stroke:2px #d8dce2;
+    -webkit-text-stroke:var(--case-value-stroke,2px) var(--case-value-stroke-color,#d8dce2);
     z-index:2;
     text-align:center;
     line-height:1;
     white-space:nowrap;
   }
-  /* The value is laid out piecewise so each part keeps its own width. */
+  /* The value is laid out piecewise so each part keeps its own width. A face
+     that does not fill its plate can drop the whole run onto the plate's bottom
+     edge: the offset lives on the pieces, so the plate panel itself never grows
+     or moves, and digits and separators keep their alignment with each other. */
   .amount-val > *{
     flex:0 0 auto;
+    display:inline-block;
+    transform:translateY(var(--case-value-num-drop,0em));
   }
   /* Thousands separators drop out of the display face (wide Michroma) into a
      condensed sans, so the breaks in a long value read cleanly. The stroke is
@@ -360,6 +367,9 @@
     font-weight:500;
     /* A hair of air either side so the separator never crowds its digits. */
     margin:0 1px;
+    /* Separators take their own offset: a face can need the digits pushed down
+       onto the plate's lower edge while the commas stay nearer the baseline. */
+    transform:translateY(var(--case-value-comma-drop,var(--case-value-num-drop,0em)));
   }
   .briefcase-currency{
     font-size:0.72em;
@@ -375,6 +385,41 @@
     pointer-events:none;
     z-index:6;
   }
+  /* Eurostile is a much shorter cut than Michroma: at the same font size its
+     digits stand about two thirds as tall, so the hex plate stretches the run
+     vertically to bring the two faces to the same height. This face is the Bold
+     weight (its ink is taller and lighter than the US plate's Black), and the
+     stretch here is tuned so the ink fills the plate edge to edge. Its run is a
+     little narrower than Michroma's at the same size, so it is widened to match.
+     The face is light enough that the fattening stroke the hex value normally
+     carries is dropped: the glyphs stay as drawn, with no outline painted around
+     them. US Style keeps its own plate rules (!important). */
+  :root[data-case-font="eurostile"]{
+    --case-value-yscale:1.09;
+    --case-value-xscale:1.067;
+    --case-value-stroke:0px;
+    /* The run drops onto the plate's bottom edge until the digits touch both
+       its top and bottom lines; the separators stay nearer the baseline. */
+    --case-value-num-drop:0.138em;
+    --case-value-comma-drop:0.093em;
+  }
+  /* US Style draws its own plate and must keep its untouched type. */
+  .usgrid-center .amount-val > *{
+    transform:none !important;
+  }
+  /* Stretching the run also stretched its plate, which then read taller (and so
+     emptier) than Michroma's. The plate's own line box and padding are divided
+     by the same stretch, so the black panel lands back at Michroma's height
+     while the digits stay tall. */
+  :root[data-case-font="eurostile"] .briefcase > .amount-val:not(:empty){
+    line-height:0.696;
+    padding-bottom:0.07em;
+    margin-top:0.104em;
+  }
+  :root[data-case-font="eurostile"] .briefcase > .amount-val:not(:empty) .case-value-comma{
+    -webkit-text-stroke:1.2px #d8dce2;
+  }
+
   /* Value plate — black block behind the case value (hex interior only;
      US Style keeps its own look inside .usgrid-center). Like the show:
      dark rectangle, softly glowing off-white digits, no heavy outline. */
@@ -387,7 +432,7 @@
     text-indent:-0.05em; /* 1 */
     box-shadow:0 2px 6px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
     color:#d8dce2;
-    -webkit-text-stroke:1.2px #d8dce2;
+    -webkit-text-stroke:var(--case-value-stroke,1.2px) var(--case-value-stroke-color,#d8dce2);
     text-shadow:0 0 6px rgba(216,220,226,0.3);
   }
   .case-particles{position:absolute;left:50%;top:54%;width:0;height:0;z-index:7;pointer-events:none;}

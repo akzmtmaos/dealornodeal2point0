@@ -53,7 +53,7 @@ export function parsePrizeInput(raw) {
    run past the case's value plate, so the type steps down until it fits. The
    case keeps its size — only the text shrinks. */
 const CASE_VALUE_MIN_FONT = 3.5;
-function fitCaseValue(el) {
+export function fitCaseValue(el) {
   el.style.removeProperty('font-size');
   const text = el.textContent.trim();
   if (!text) return;
@@ -78,7 +78,12 @@ function fitCaseValue(el) {
 export function setBriefcaseAmount(el, value) {
   el.replaceChildren();
   if (isPrizeText(value)) {
-    el.appendChild(document.createTextNode(value));
+    // A prize name is one run of the same face, wrapped like the digit groups so
+    // a display face can nudge the whole value against its plate.
+    const prize = document.createElement('span');
+    prize.className = 'case-value-num';
+    prize.textContent = value;
+    el.appendChild(prize);
     fitCaseValue(el);
     return;
   }
@@ -98,7 +103,13 @@ export function setBriefcaseAmount(el, value) {
       comma.textContent = ',';
       el.appendChild(comma);
     }
-    el.appendChild(document.createTextNode(part));
+    // Each run of digits is wrapped in its own span (inline-block, no size of its
+    // own) so a face can be nudged down onto the plate's bottom edge without
+    // moving the plate itself.
+    const num = document.createElement('span');
+    num.className = 'case-value-num';
+    num.textContent = part;
+    el.appendChild(num);
   });
   fitCaseValue(el);
 }

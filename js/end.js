@@ -2,9 +2,9 @@
 // End Game
 // ============================================
 import { game, dom } from './game.js?v=124';
-import { fmt } from './helpers.js?v=142';
-import { renderAll } from './render.js?v=133';
-import { triggerDangerFlash } from './helpers.js?v=142';
+import { fmt } from './helpers.js?v=144';
+import { renderAll } from './render.js?v=137';
+import { triggerDangerFlash } from './helpers.js?v=144';
 import { newGame } from './init.js?v=128';
 
 export function endGame(mode, chosenCase, otherCase) {
@@ -27,14 +27,6 @@ export function endGame(mode, chosenCase, otherCase) {
     card2.className = 'result-card';
     card2.innerHTML = `<div class="rc-label">Case #${game.yourCase} Actually Held</div><div class="rc-val">${fmt(yourValue)}</div>`;
     dom.endResults.appendChild(card2);
-
-    if (game.hypotheticalOffers.length) {
-      const hypoNote = document.createElement('div');
-      hypoNote.className = 'hypo-offers-note';
-      hypoNote.innerHTML = game.hypotheticalOffers
-        .map(o => `<span class="hypo-chip">${fmt(o.amount)}</span>`).join('');
-      dom.endResults.insertAdjacentElement('afterend', hypoNote);
-    }
 
     if (yourValue > game.dealTakenAmount) {
       card2.classList.add('danger');

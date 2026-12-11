@@ -2,10 +2,10 @@
 // Counter Offer
 // ============================================
 import { game, dom } from './game.js?v=124';
-import { fmt, fmtDisplayBoard, logEvent } from './helpers.js?v=142';
-import { renderGrid } from './render.js?v=133';
+import { fmt, fmtDisplayBoard, logEvent } from './helpers.js?v=144';
+import { renderGrid } from './render.js?v=137';
 import { updateStatus } from './center-stage.js?v=131';
-import { acceptOffer, renderOffersHistory, showFinalDecision } from './banker.js?v=136';
+import { acceptOffer, renderOffersHistory, showFinalDecision } from './banker.js?v=137';
 
 export function revealCounterDecision() {
   const accepted = game.pendingCounterAccepted;

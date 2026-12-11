@@ -8,7 +8,7 @@
    last card hands over the paint pots and lets you choose any colour you like,
    MS Paint style. Picking one repaints the whole app. */
 import { dom } from './game.js?v=124';
-import { logEvent } from './helpers.js?v=142';
+import { logEvent } from './helpers.js?v=144';
 
 const STORAGE_KEY = 'dnd_color_theme';
 const CUSTOM_KEY = 'dnd_color_custom';
@@ -78,7 +78,7 @@ let activeId = THEMES[0].id;
 /* The user's own three colours: the base of the room and the two shelf colours.
    The glows over the base are mixed from the shelf colours, so even a freely
    chosen set still looks like one room. */
-let custom = { base: '#04060d', good: '#ffd84d', bad: '#ff3b3b' };
+let custom = { base: '#04060d', good: '#ffd84d', bad: '#ff3b3b', flowA: '#ffd84d', flowB: '#2b6fff' };
 
 /* ---------- Colour maths ---------- */
 function hexToRgb(hex) {
@@ -113,12 +113,14 @@ function customBackground() {
 }
 
 /* ---------- Applying a room ---------- */
-function paint({ bg, good, bad, accent }) {
+function paint({ bg, good, bad, accent, flowA, flowB }) {
   const root = document.documentElement;
   root.style.setProperty('--app-bg', bg);
   root.style.setProperty('--shelf-a', good);
   root.style.setProperty('--shelf-b', bad);
   root.style.setProperty('--shelf-accent', accent);
+  root.style.setProperty('--shelf-flow-a', flowA);
+  root.style.setProperty('--shelf-flow-b', flowB);
 }
 
 function remember(id) {
@@ -130,19 +132,23 @@ function remember(id) {
 /** Repaints the app in one of the ready-made palettes. */
 export function applyTheme(id, announce) {
   const theme = THEMES.find(t => t.id === id) || THEMES[0];
-  paint(theme);
+  /* A ready-made room keeps its own look: the moving rails use its good and
+     accent colours. Only the hand-mixed room sets them by hand. */
+  paint({ ...theme, flowA: theme.good, flowB: theme.accent });
   remember(theme.id);
   if (announce) logEvent(`🖌️ Colour set: <b>${theme.name}</b>.`);
 }
 
-/** Repaints the app in the colours picked by hand. The rail accent is the bad
- *  colour itself, so the flowing stripes show exactly the two colours chosen. */
+/** Repaints the app in the colours picked by hand. The flowing rails use their
+ *  own two colours, so they never fight the good and bad shelf colours. */
 export function applyCustomColors(announce) {
   paint({
     bg: customBackground(),
     good: custom.good,
     bad: custom.bad,
     accent: mix(custom.bad, custom.good, 0.35),
+    flowA: custom.flowA,
+    flowB: custom.flowB,
   });
   remember(CUSTOM_ID);
   syncCustomInputs();
@@ -205,7 +211,7 @@ function buildGrid() {
     dom.colorGrid.appendChild(card);
   });
 
-  const customCard = makeCard(CUSTOM_ID, 'Custom paints', customBackground(), [custom.good, custom.bad, mix(custom.bad, custom.good, 0.35)]);
+  const customCard = makeCard(CUSTOM_ID, 'Custom paints', customBackground(), [custom.good, custom.bad, custom.flowA, custom.flowB]);
   customCard.addEventListener('click', () => applyCustomColors(false));
   dom.colorGrid.appendChild(customCard);
   markActive();
@@ -220,7 +226,12 @@ function refreshCustomCard() {
   const preview = card.querySelector('.color-theme-preview');
   if (preview) preview.style.background = customBackground();
   const bars = card.querySelectorAll('.color-theme-bars span');
-  if (bars.length === 3) {
+  if (bars.length === 4) {
+    bars[0].style.background = custom.good;
+    bars[1].style.background = custom.bad;
+    bars[2].style.background = custom.flowA;
+    bars[3].style.background = custom.flowB;
+  } else if (bars.length === 3) {
     bars[0].style.background = custom.good;
     bars[1].style.background = custom.bad;
     bars[2].style.background = mix(custom.bad, custom.good, 0.35);
@@ -232,9 +243,13 @@ function syncCustomInputs() {
   if (dom.customBgInput) dom.customBgInput.value = custom.base;
   if (dom.customGoodInput) dom.customGoodInput.value = custom.good;
   if (dom.customBadInput) dom.customBadInput.value = custom.bad;
+  if (dom.customFlow1Input) dom.customFlow1Input.value = custom.flowA;
+  if (dom.customFlow2Input) dom.customFlow2Input.value = custom.flowB;
   if (dom.customBgHex) dom.customBgHex.textContent = custom.base;
   if (dom.customGoodHex) dom.customGoodHex.textContent = custom.good;
   if (dom.customBadHex) dom.customBadHex.textContent = custom.bad;
+  if (dom.customFlow1Hex) dom.customFlow1Hex.textContent = custom.flowA;
+  if (dom.customFlow2Hex) dom.customFlow2Hex.textContent = custom.flowB;
 }
 
 function openPanel() {
@@ -252,7 +267,16 @@ export function initColorController() {
 
   try {
     const savedCustom = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null');
-    if (savedCustom && savedCustom.base && savedCustom.good && savedCustom.bad) custom = savedCustom;
+    if (savedCustom && savedCustom.base && savedCustom.good && savedCustom.bad) {
+      custom = {
+        ...custom,
+        ...savedCustom,
+        /* A room saved before the moving rails had their own colours keeps the
+           look it had: rails in its good colour and its old mixed accent. */
+        flowA: savedCustom.flowA || savedCustom.good,
+        flowB: savedCustom.flowB || mix(savedCustom.bad, savedCustom.good, 0.35),
+      };
+    }
   } catch (e) { /* keep the defaults */ }
 
   let saved = THEMES[0].id;
@@ -261,7 +285,8 @@ export function initColorController() {
   else applyTheme(saved, false);
 
   // A picker writes on every move of the wheel, so the board follows live.
-  [['customBgInput', 'base'], ['customGoodInput', 'good'], ['customBadInput', 'bad']].forEach(([key, field]) => {
+  [['customBgInput', 'base'], ['customGoodInput', 'good'], ['customBadInput', 'bad'],
+    ['customFlow1Input', 'flowA'], ['customFlow2Input', 'flowB']].forEach(([key, field]) => {
     const input = dom[key];
     if (!input) return;
     input.addEventListener('input', () => {

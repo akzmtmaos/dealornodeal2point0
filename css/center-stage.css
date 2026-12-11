@@ -24,7 +24,7 @@
   }
   .briefcase.big .num{font-size:14rem;left:0.8%;right:0.8%;top:9%;bottom:5%;transition:font-size .35s ease;}
   .briefcase.big .case-interior{left:0.8%;right:0.8%;top:9%;bottom:5%;background-size:104px 60px;transition:background-size .4s ease;}
-  .briefcase.big .amount-val{font-size:2.4rem;top:50.25%;transform:translate(-50%,-50%) scaleY(1.7) scaleX(1.1);transform-origin:center center;}
+  .briefcase.big .amount-val{font-size:2.4rem;top:50.25%;transform:translate(-50%,-50%) scaleY(calc(1.7 * var(--case-value-yscale,1))) scaleX(calc(1.1 * var(--case-value-xscale,1)));transform-origin:center center;}
   .briefcase.big .case-handle{top:-10%;}
   .briefcase.big .case-latch{top:5.5%;}
   .briefcase.big .case-lid{top:6%;}

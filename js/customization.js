@@ -2,9 +2,9 @@
 // Customization Picker (case interior + board value backgrounds)
 // ============================================
 import { game, dom } from './game.js?v=124';
-import { offerStripTickSound } from './sound.js?v=129';
-import { formatNumber, isPrizeText } from './helpers.js?v=142';
-import { renderBoard } from './render.js?v=133';
+import { offerStripTickSound } from './sound.js?v=131';
+import { formatNumber, isPrizeText, fitCaseValue } from './helpers.js?v=144';
+import { renderBoard } from './render.js?v=137';
 
 /* ---------- Case Interior Background ---------- */
 const BG_OPTIONS = [
@@ -35,6 +35,57 @@ export function getBoardBgId() {
 /** Returns the active case-interior background id ('default', 'usgrid', ...). */
 export function getInteriorBgId() {
   return currentBgId;
+}
+
+/* ---------- Case Value Font ---------- */
+/* Only the two faces the case has ever used: the hex plate's Michroma and the
+   US Style display face. Keeping both means neither is lost — the value can be
+   compared in the same interior instead of switching backgrounds to change it. */
+const CASE_FONT_OPTIONS = [
+  { id: 'michroma', label: 'Michroma', stack: "'Michroma'" },
+  // The hex plate uses the Bold cut (a weight lighter than the US Black one),
+  // which is what the smaller plate wants; US Style pins its own Black face.
+  { id: 'eurostile', label: 'Eurostile', stack: "'Librestile Ext', 'Eurostile Extended', 'Archivo Black'" },
+];
+
+let currentCaseFontId = localStorage.getItem('dnd_case_font') || 'michroma';
+
+/** Swaps the case value's display face; the stylesheet reads the stack from
+ *  --case-value-font, so every case (shelf, center-stage, US plate) follows. */
+function applyCaseFont(fontId) {
+  const opt = CASE_FONT_OPTIONS.find(o => o.id === fontId) || CASE_FONT_OPTIONS[0];
+  const changed = opt.id !== currentCaseFontId;
+  currentCaseFontId = opt.id;
+  localStorage.setItem('dnd_case_font', opt.id);
+  document.documentElement.style.setProperty('--case-value-font', opt.stack);
+  // Lets the stylesheet compensate per face (Eurostile is a shorter, heavier cut).
+  document.documentElement.dataset.caseFont = opt.id;
+  if (changed) refitCaseValues();
+}
+
+/* A face is wider or narrower than the one the run was measured against, and the
+   value plate clips instead of shrinking, so every value is fitted again. */
+function refitCaseValues() {
+  document.querySelectorAll('.amount-val').forEach(el => {
+    if (!el.textContent.trim()) return;
+    if (el.closest('.usgrid-center')) applyInteriorAmountStyling(el);
+    else fitCaseValue(el);
+  });
+}
+
+function renderCaseFontPicker() {
+  if (!dom.caseFontPickerGrid) return;
+  dom.caseFontPickerGrid.innerHTML = '';
+  CASE_FONT_OPTIONS.forEach(opt => {
+    const div = document.createElement('div');
+    div.className = 'bg-option' + (opt.id === currentCaseFontId ? ' active' : '');
+    div.innerHTML = `<div class="bg-option-swatch font-swatch" style="font-family:${opt.stack};">234</div><div class="bg-option-label">${opt.label}</div>`;
+    div.addEventListener('click', () => {
+      applyCaseFont(opt.id);
+      renderCaseFontPicker();
+    });
+    dom.caseFontPickerGrid.appendChild(div);
+  });
 }
 
 /* Squares style: split a text element into one square cell per character.
@@ -678,6 +729,7 @@ dom.bgPickerBtn.addEventListener('click', (e) => {
   if (!visible) {
     renderBgPicker();
     renderBoardBgPicker();
+    renderCaseFontPicker();
   }
 });
 
@@ -689,9 +741,7 @@ dom.closeBgPickerBtn.addEventListener('click', () => {
    plate was fitted against the fallback and the real face is much wider — so
    every US plate is fitted again once the fonts are ready. */
 function refitUsGridText() {
-  document.querySelectorAll('.usgrid-center .amount-val').forEach(el => {
-    if (el.textContent.trim()) applyInteriorAmountStyling(el);
-  });
+  refitCaseValues();
 }
 if (document.fonts && document.fonts.addEventListener) {
   document.fonts.addEventListener('loadingdone', refitUsGridText);
@@ -700,7 +750,8 @@ if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(refitUsGridText).catch(() => {});
 }
 
-// Apply saved backgrounds on page load
+// Apply saved backgrounds and the saved case font on page load
+applyCaseFont(currentCaseFontId);
 applyInteriorBg(currentBgId);
 applyBoardBg(currentBoardBgId);
 initOfferTileSquares();
